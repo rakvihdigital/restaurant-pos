@@ -1,0 +1,7 @@
+{
+  "/kiosk/page": "app/kiosk/page.js",
+  "/pos/page": "app/pos/page.js",
+  "/r/[slug]/page": "app/r/[slug]/page.js",
+  "/owner/reports/page": "app/owner/reports/page.js",
+  "/owner/settings/page": "app/owner/settings/page.js"
+}

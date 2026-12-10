@@ -1,0 +1,1095 @@
+"use client";
+
+import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import {
+  AuditLog,
+  BrandOutlet,
+  BrandTheme,
+  Coupon,
+  CustomerRecord,
+  DemoLead,
+  DiningTable,
+  InventoryItem,
+  MenuCategory,
+  MenuItem,
+  Order,
+  OrderChannel,
+  OrderItem,
+  OrderType,
+  OwnerAlert,
+  PaymentMode,
+  StaffMember,
+  SupportTicket,
+  WastageLog,
+} from "@/types/pos";
+import {
+  INITIAL_AUDIT_LOGS,
+  INITIAL_BRAND_OUTLETS,
+  INITIAL_CATEGORIES,
+  INITIAL_COUPONS,
+  INITIAL_CUSTOMERS,
+  INITIAL_DEMO_LEADS,
+  INITIAL_INVENTORY,
+  INITIAL_MENU_ITEMS,
+  INITIAL_ORDERS,
+  INITIAL_OWNER_ALERTS,
+  INITIAL_STAFF,
+  INITIAL_TABLES,
+  INITIAL_TICKETS,
+  INITIAL_WASTAGE,
+} from "@/data/seedData";
+import { BRAND_APPEARANCE_BY_SLUG, EXTRA_TENANT_MENU_ITEMS } from "@/data/tenantMenus";
+import { supabaseQueries } from "@/lib/supabase/queries";
+
+const STORAGE_KEY = "dinepulse_pos_state_v2";
+const ACTIVE_BRAND_KEY = "dinepulse_active_brand_v1";
+
+interface CreateOrderPayload {
+  type: OrderType;
+  channel: OrderChannel;
+  tableId?: string;
+  tableNumber?: string;
+  customerName?: string;
+  customerPhone?: string;
+  deliveryAddress?: string;
+  items: OrderItem[];
+  discountAmount?: number;
+  discountLabel?: string;
+  packagingCharge?: number;
+  paymentMode?: PaymentMode;
+  paymentStatus?: "paid" | "pending";
+  riderOtp?: string;
+}
+
+interface PosContextType {
+  hydrated: boolean;
+  selectedOutletId: string;
+  setSelectedOutletId: (id: string) => void;
+  activeBrandId: string;
+  setActiveBrandId: (id: string) => void;
+  currentBrandOutlet: BrandOutlet | undefined;
+  getMenuItemsForOutlet: (outletId: string) => MenuItem[];
+  offlineMode: boolean;
+  toggleOfflineMode: () => void;
+  syncOfflineOrders: () => number;
+
+  categories: MenuCategory[];
+  menuItems: MenuItem[];
+  tables: DiningTable[];
+  orders: Order[];
+  inventory: InventoryItem[];
+  wastage: WastageLog[];
+  staff: StaffMember[];
+  customers: CustomerRecord[];
+  coupons: Coupon[];
+  brandOutlets: BrandOutlet[];
+  demoLeads: DemoLead[];
+  tickets: SupportTicket[];
+  auditLogs: AuditLog[];
+  ownerAlerts: OwnerAlert[];
+
+  // Operations
+  createOrder: (payload: CreateOrderPayload) => Order;
+  appendItemsToOrder: (orderId: string, newItems: OrderItem[]) => void;
+  settleOrder: (orderId: string, paymentMode: PaymentMode, discountAmount?: number, discountLabel?: string) => void;
+  cancelOrder: (orderId: string, reason?: string) => void;
+  updateKotStatus: (orderId: string, kotStatus: Order["kotStatus"]) => void;
+  recallKot: (orderId: string) => void;
+  toggleOrderItemPrepared: (orderId: string, orderItemId: string) => void;
+  verifyRiderOtp: (orderId: string, otp: string) => boolean;
+  requestTableBill: (tableId: string) => void;
+  callWaiter: (tableId: string) => void;
+  clearWaiterCall: (tableId: string) => void;
+  mergeTables: (sourceTableId: string, targetTableId: string) => boolean;
+  simulateAggregatorOrder: (platform: "Swiggy" | "Zomato") => Order;
+
+  // Owner Back Office
+  toggleMenuItemAvailability: (itemId: string) => void;
+  addMenuItem: (item: Omit<MenuItem, "id">) => void;
+  updateMenuItemPrice: (itemId: string, price: number) => void;
+  addTable: (table: Omit<DiningTable, "id" | "status">) => void;
+  adjustInventory: (itemId: string, delta: number) => void;
+  addWastage: (entry: Omit<WastageLog, "id" | "date">) => void;
+  toggleCoupon: (couponId: string) => void;
+  addCoupon: (coupon: Omit<Coupon, "id" | "usageCount">) => void;
+  addStaff: (member: Omit<StaffMember, "id">) => void;
+  toggleStaff: (staffId: string) => void;
+
+  // Super Admin & Support
+  addBrandOutlet: (outlet: Omit<BrandOutlet, "id" | "onboardingSteps">) => void;
+  updateBrandOutletWebsite: (outletId: string, slug: string, customDomain: string) => void;
+  updateBrandOutletTheme: (outletId: string, theme: BrandTheme) => void;
+  toggleBrandOutletStatus: (outletId: string) => void;
+  toggleOutletAddon: (outletId: string, addon: string) => void;
+  toggleOnboardingStep: (outletId: string, stepIndex: number) => void;
+  addDemoLead: (lead: Omit<DemoLead, "id" | "status" | "createdAt">) => void;
+  updateLeadStatus: (leadId: string, status: DemoLead["status"]) => void;
+  addSupportTicket: (ticket: Omit<SupportTicket, "id" | "status" | "createdAt" | "messages">, initialMessage: string) => SupportTicket;
+  replySupportTicket: (ticketId: string, sender: string, text: string) => void;
+  updateTicketStatus: (ticketId: string, status: SupportTicket["status"]) => void;
+
+  resetDemoData: () => void;
+}
+
+const PosContext = createContext<PosContextType | undefined>(undefined);
+
+interface PersistedState {
+  menuItems: MenuItem[];
+  tables: DiningTable[];
+  orders: Order[];
+  inventory: InventoryItem[];
+  wastage: WastageLog[];
+  staff: StaffMember[];
+  customers: CustomerRecord[];
+  coupons: Coupon[];
+  brandOutlets: BrandOutlet[];
+  demoLeads: DemoLead[];
+  tickets: SupportTicket[];
+  auditLogs: AuditLog[];
+  ownerAlerts: OwnerAlert[];
+  nextToken: number;
+}
+
+const DEFAULT_PERSISTED: PersistedState = {
+  menuItems: [
+    ...INITIAL_MENU_ITEMS.map((m) => ({ ...m, outletId: m.outletId || "bo-1" })),
+    ...EXTRA_TENANT_MENU_ITEMS,
+  ],
+  tables: INITIAL_TABLES,
+  orders: INITIAL_ORDERS,
+  inventory: INITIAL_INVENTORY,
+  wastage: INITIAL_WASTAGE,
+  staff: INITIAL_STAFF,
+  customers: INITIAL_CUSTOMERS,
+  coupons: INITIAL_COUPONS,
+  brandOutlets: INITIAL_BRAND_OUTLETS.map((b) => {
+    const appearance = BRAND_APPEARANCE_BY_SLUG[b.slug];
+    return appearance
+      ? {
+          ...b,
+          theme: b.theme || appearance.theme,
+          tagline: b.tagline || appearance.tagline,
+          heroImage: b.heroImage || appearance.heroImage,
+        }
+      : b;
+  }),
+  demoLeads: INITIAL_DEMO_LEADS,
+  tickets: INITIAL_TICKETS,
+  auditLogs: INITIAL_AUDIT_LOGS,
+  ownerAlerts: INITIAL_OWNER_ALERTS,
+  nextToken: 107,
+};
+
+export function PosProvider({ children }: { children: React.ReactNode }) {
+  const [hydrated, setHydrated] = useState(false);
+  const [selectedOutletId, setSelectedOutletId] = useState("out-1");
+  const [activeBrandId, setActiveBrandIdState] = useState("bo-1");
+  const [offlineMode, setOfflineMode] = useState(false);
+  const [state, setState] = useState<PersistedState>(DEFAULT_PERSISTED);
+
+  const setActiveBrandId = useCallback((id: string) => {
+    setActiveBrandIdState(id);
+    try {
+      localStorage.setItem(ACTIVE_BRAND_KEY, id);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const currentBrandOutlet =
+    state.brandOutlets.find((b) => b.id === activeBrandId) || state.brandOutlets[0];
+
+  const getMenuItemsForOutlet = useCallback(
+    (outletId: string) => {
+      const matched = state.menuItems.filter((m) => (m.outletId || "bo-1") === outletId);
+      return matched.length > 0
+        ? matched
+        : state.menuItems.filter((m) => (m.outletId || "bo-1") === "bo-1");
+    },
+    [state.menuItems]
+  );
+
+  // Hydrate from localStorage
+  useEffect(() => {
+    try {
+      const savedBrand = localStorage.getItem(ACTIVE_BRAND_KEY);
+      if (savedBrand) setActiveBrandIdState(savedBrand);
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<PersistedState>;
+        if (parsed.brandOutlets) {
+          parsed.brandOutlets = parsed.brandOutlets.map((b) => {
+            const slug =
+              b.slug ||
+              b.brandName
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-|-$/g, "");
+            const appearance = BRAND_APPEARANCE_BY_SLUG[slug];
+            return {
+              ...b,
+              slug,
+              theme: b.theme || appearance?.theme || "crimson",
+              tagline: b.tagline || appearance?.tagline,
+              heroImage: b.heroImage || appearance?.heroImage,
+            };
+          });
+        }
+        setState((prev) => ({
+          ...prev,
+          ...parsed,
+        }));
+      }
+    } catch {
+      // ignore storage errors
+    }
+    setHydrated(true);
+  }, []);
+
+  // Persist to localStorage
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [state, hydrated]);
+
+  // Cross-tab live sync (e.g., POS in one tab, KDS or Token Display in another tab!)
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue) as PersistedState;
+          setState(parsed);
+        } catch {
+          // ignore
+        }
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  const toggleOfflineMode = useCallback(() => {
+    setOfflineMode((prev) => !prev);
+  }, []);
+
+  const syncOfflineOrders = useCallback(() => {
+    let syncedCount = 0;
+    setState((prev) => {
+      const updated = prev.orders.map((o) => {
+        if (o.offlineQueued) {
+          syncedCount += 1;
+          return { ...o, offlineQueued: false };
+        }
+        return o;
+      });
+      return { ...prev, orders: updated };
+    });
+    setOfflineMode(false);
+    return syncedCount;
+  }, []);
+
+  const createOrder = useCallback(
+    (payload: CreateOrderPayload): Order => {
+      const subtotal = payload.items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+      const discountAmount = payload.discountAmount ?? 0;
+      const taxable = Math.max(0, subtotal - discountAmount);
+      const cgst = Number((taxable * 0.025).toFixed(2));
+      const sgst = Number((taxable * 0.025).toFixed(2));
+      const packagingCharge = payload.packagingCharge ?? (payload.type === "dine-in" ? 0 : 20);
+      const total = Math.round(taxable + cgst + sgst + packagingCharge);
+
+      const tokenNumber = state.nextToken;
+      const prefix =
+        payload.channel === "Swiggy"
+          ? "SWG"
+          : payload.channel === "Zomato"
+            ? "ZMT"
+            : payload.channel === "Kiosk"
+              ? "KSK"
+              : payload.channel === "Storefront"
+                ? "WEB"
+                : "DP-2026";
+
+      const newOrder: Order = {
+        id: `ord-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        orderNumber: `${prefix}-${tokenNumber}`,
+        tokenNumber,
+        type: payload.type,
+        channel: payload.channel,
+        outletId: selectedOutletId,
+        tableId: payload.tableId,
+        tableNumber: payload.tableNumber,
+        customerName: payload.customerName || "Walk-in Guest",
+        customerPhone: payload.customerPhone,
+        deliveryAddress: payload.deliveryAddress,
+        items: payload.items,
+        subtotal,
+        discountAmount,
+        discountLabel: payload.discountLabel,
+        cgst,
+        sgst,
+        packagingCharge,
+        total,
+        paymentMode: payload.paymentMode ?? "Unpaid",
+        paymentStatus: payload.paymentStatus ?? "pending",
+        status: "new",
+        kotStatus: "pending",
+        riderOtp:
+          payload.riderOtp ||
+          (payload.channel === "Swiggy" || payload.channel === "Zomato"
+            ? String(Math.floor(1000 + Math.random() * 9000))
+            : undefined),
+        riderCheckedIn: false,
+        createdAt: Date.now(),
+        offlineQueued: offlineMode,
+      };
+
+      setState((prev) => {
+        const updatedTables = payload.tableId
+          ? prev.tables.map((t) =>
+              t.id === payload.tableId
+                ? {
+                    ...t,
+                    status: "kot_sent" as const,
+                    activeOrderId: newOrder.id,
+                    waiterName: t.waiterName || "Rohan K.",
+                  }
+                : t
+            )
+          : prev.tables;
+
+        const newAlerts = [...prev.ownerAlerts];
+        if (discountAmount > 0 && discountAmount / Math.max(1, subtotal) >= 0.15) {
+          newAlerts.unshift({
+            id: `oa-${Date.now()}`,
+            type: "high_discount",
+            title: `High Discount on ${newOrder.orderNumber}`,
+            detail: `₹${discountAmount} discount applied (${payload.discountLabel || "Custom"})`,
+            time: "Just now",
+            severity: "warning",
+          });
+        }
+
+        return {
+          ...prev,
+          orders: [newOrder, ...prev.orders],
+          tables: updatedTables,
+          ownerAlerts: newAlerts.slice(0, 20),
+          nextToken: prev.nextToken + 1,
+        };
+      });
+
+      if (supabaseQueries.isEnabled() && !offlineMode) {
+        supabaseQueries.insertOrder(newOrder).catch(() => {});
+      }
+
+      return newOrder;
+    },
+    [selectedOutletId, offlineMode, state.nextToken]
+  );
+
+  const appendItemsToOrder = useCallback((orderId: string, newItems: OrderItem[]) => {
+    if (newItems.length === 0) return;
+    setState((prev) => {
+      const target = prev.orders.find((o) => o.id === orderId);
+      if (!target) return prev;
+
+      const mergedItems = [...target.items, ...newItems];
+      const subtotal = mergedItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+      const taxable = Math.max(0, subtotal - target.discountAmount);
+      const cgst = Number((taxable * 0.025).toFixed(2));
+      const sgst = Number((taxable * 0.025).toFixed(2));
+      const total = Math.round(taxable + cgst + sgst + target.packagingCharge);
+
+      const updatedOrders = prev.orders.map((o) =>
+        o.id === orderId
+          ? {
+              ...o,
+              items: mergedItems,
+              subtotal,
+              cgst,
+              sgst,
+              total,
+              status: "preparing" as const,
+              kotStatus: "pending" as const,
+            }
+          : o
+      );
+
+      const updatedTables = target.tableId
+        ? prev.tables.map((t) =>
+            t.id === target.tableId ? { ...t, status: "kot_sent" as const } : t
+          )
+        : prev.tables;
+
+      return { ...prev, orders: updatedOrders, tables: updatedTables };
+    });
+  }, []);
+
+  const recallKot = useCallback((orderId: string) => {
+    setState((prev) => ({
+      ...prev,
+      orders: prev.orders.map((o) =>
+        o.id === orderId ? { ...o, kotStatus: "preparing", status: "preparing" } : o
+      ),
+    }));
+    if (supabaseQueries.isEnabled()) {
+      supabaseQueries.updateKotStatus(orderId, "preparing", "preparing").catch(() => {});
+    }
+  }, []);
+
+  const settleOrder = useCallback(
+    (orderId: string, paymentMode: PaymentMode, discountAmount?: number, discountLabel?: string) => {
+      let settledTotal = 0;
+      setState((prev) => {
+        const target = prev.orders.find((o) => o.id === orderId);
+        if (!target) return prev;
+
+        const finalDiscount = discountAmount !== undefined ? discountAmount : target.discountAmount;
+        const taxable = Math.max(0, target.subtotal - finalDiscount);
+        const cgst = Number((taxable * 0.025).toFixed(2));
+        const sgst = Number((taxable * 0.025).toFixed(2));
+        const total = Math.round(taxable + cgst + sgst + target.packagingCharge);
+        settledTotal = total;
+
+        const updatedOrders = prev.orders.map((o) =>
+          o.id === orderId
+            ? {
+                ...o,
+                discountAmount: finalDiscount,
+                discountLabel: discountLabel ?? o.discountLabel,
+                cgst,
+                sgst,
+                total,
+                paymentMode,
+                paymentStatus: "paid" as const,
+                status: o.type === "dine-in" ? ("completed" as const) : o.status,
+              }
+            : o
+        );
+
+        const updatedTables = target.tableId
+          ? prev.tables.map((t) =>
+              t.id === target.tableId
+                ? { ...t, status: "free" as const, activeOrderId: undefined, waiterCallPending: false }
+                : t
+            )
+          : prev.tables;
+
+        return { ...prev, orders: updatedOrders, tables: updatedTables };
+      });
+
+      if (supabaseQueries.isEnabled()) {
+        supabaseQueries.settleOrderPayment(orderId, paymentMode, settledTotal).catch(() => {});
+      }
+    },
+    []
+  );
+
+  const cancelOrder = useCallback((orderId: string, reason = "Customer request") => {
+    setState((prev) => {
+      const target = prev.orders.find((o) => o.id === orderId);
+      if (!target) return prev;
+
+      const updatedOrders = prev.orders.map((o) =>
+        o.id === orderId ? { ...o, status: "cancelled" as const, kotStatus: "bumped" as const } : o
+      );
+
+      const updatedTables = target.tableId
+        ? prev.tables.map((t) =>
+            t.id === target.tableId
+              ? { ...t, status: "free" as const, activeOrderId: undefined, waiterCallPending: false }
+              : t
+          )
+        : prev.tables;
+
+      const newAlert: OwnerAlert = {
+        id: `oa-${Date.now()}`,
+        type: "cancelled_bill",
+        title: `Cancelled Order ${target.orderNumber}`,
+        detail: `₹${target.total} voided — ${reason}`,
+        time: "Just now",
+        severity: "critical",
+      };
+
+      return {
+        ...prev,
+        orders: updatedOrders,
+        tables: updatedTables,
+        ownerAlerts: [newAlert, ...prev.ownerAlerts].slice(0, 20),
+      };
+    });
+  }, []);
+
+  const updateKotStatus = useCallback((orderId: string, kotStatus: Order["kotStatus"]) => {
+    let resolvedStatus: Order["status"] = kotStatus === "preparing" ? "preparing" : kotStatus === "ready" ? "ready" : "served";
+    setState((prev) => ({
+      ...prev,
+      orders: prev.orders.map((o) => {
+        if (o.id !== orderId) return o;
+        let status = o.status;
+        if (kotStatus === "preparing") status = "preparing";
+        if (kotStatus === "ready") status = "ready";
+        if (kotStatus === "bumped") {
+          status = o.type === "delivery" ? "out_for_delivery" : o.paymentStatus === "paid" ? "completed" : "served";
+        }
+        resolvedStatus = status;
+        return {
+          ...o,
+          kotStatus,
+          status,
+          items: kotStatus === "ready" || kotStatus === "bumped" ? o.items.map((it) => ({ ...it, prepared: true })) : o.items,
+        };
+      }),
+    }));
+
+    if (supabaseQueries.isEnabled()) {
+      supabaseQueries.updateKotStatus(orderId, kotStatus, resolvedStatus).catch(() => {});
+    }
+  }, []);
+
+  const toggleOrderItemPrepared = useCallback((orderId: string, orderItemId: string) => {
+    setState((prev) => ({
+      ...prev,
+      orders: prev.orders.map((o) =>
+        o.id === orderId
+          ? {
+              ...o,
+              items: o.items.map((it) => (it.id === orderItemId ? { ...it, prepared: !it.prepared } : it)),
+            }
+          : o
+      ),
+    }));
+  }, []);
+
+  const verifyRiderOtp = useCallback((orderId: string, otp: string) => {
+    let matched = false;
+    setState((prev) => {
+      const target = prev.orders.find((o) => o.id === orderId);
+      if (target && target.riderOtp === otp.trim()) {
+        matched = true;
+        return {
+          ...prev,
+          orders: prev.orders.map((o) =>
+            o.id === orderId ? { ...o, riderCheckedIn: true, status: "out_for_delivery", kotStatus: "bumped" } : o
+          ),
+        };
+      }
+      return prev;
+    });
+    return matched;
+  }, []);
+
+  const requestTableBill = useCallback((tableId: string) => {
+    setState((prev) => ({
+      ...prev,
+      tables: prev.tables.map((t) => (t.id === tableId ? { ...t, status: "bill_requested" } : t)),
+    }));
+  }, []);
+
+  const callWaiter = useCallback((tableId: string) => {
+    setState((prev) => {
+      const table = prev.tables.find((t) => t.id === tableId);
+      const alert: OwnerAlert = {
+        id: `oa-${Date.now()}`,
+        type: "waiter_call",
+        title: `Waiter Called at ${table?.number || tableId}`,
+        detail: "Guest requested assistance via QR Table App",
+        time: "Just now",
+        severity: "info",
+      };
+      return {
+        ...prev,
+        tables: prev.tables.map((t) => (t.id === tableId ? { ...t, waiterCallPending: true } : t)),
+        ownerAlerts: [alert, ...prev.ownerAlerts].slice(0, 20),
+      };
+    });
+  }, []);
+
+  const clearWaiterCall = useCallback((tableId: string) => {
+    setState((prev) => ({
+      ...prev,
+      tables: prev.tables.map((t) => (t.id === tableId ? { ...t, waiterCallPending: false } : t)),
+    }));
+  }, []);
+
+  const mergeTables = useCallback((sourceTableId: string, targetTableId: string) => {
+    let success = false;
+    setState((prev) => {
+      const src = prev.tables.find((t) => t.id === sourceTableId);
+      const tgt = prev.tables.find((t) => t.id === targetTableId);
+      if (!src?.activeOrderId || !tgt?.activeOrderId || sourceTableId === targetTableId) return prev;
+
+      const srcOrder = prev.orders.find((o) => o.id === src.activeOrderId);
+      const tgtOrder = prev.orders.find((o) => o.id === tgt.activeOrderId);
+      if (!srcOrder || !tgtOrder) return prev;
+
+      success = true;
+      const mergedItems = [...tgtOrder.items, ...srcOrder.items];
+      const subtotal = mergedItems.reduce((s, i) => s + i.price * i.quantity, 0);
+      const cgst = Number((subtotal * 0.025).toFixed(2));
+      const sgst = Number((subtotal * 0.025).toFixed(2));
+      const total = Math.round(subtotal + cgst + sgst);
+
+      return {
+        ...prev,
+        orders: prev.orders
+          .filter((o) => o.id !== srcOrder.id)
+          .map((o) => (o.id === tgtOrder.id ? { ...o, items: mergedItems, subtotal, cgst, sgst, total } : o)),
+        tables: prev.tables.map((t) =>
+          t.id === sourceTableId ? { ...t, status: "free", activeOrderId: undefined, waiterCallPending: false } : t
+        ),
+      };
+    });
+    return success;
+  }, []);
+
+  const simulateAggregatorOrder = useCallback(
+    (platform: "Swiggy" | "Zomato") => {
+      const pool = state.menuItems.filter((m) => m.available);
+      const itemA = pool[Math.floor(Math.random() * Math.min(5, pool.length))] || INITIAL_MENU_ITEMS[0];
+      const itemB = pool[Math.floor(Math.random() * pool.length)] || INITIAL_MENU_ITEMS[5];
+      const names = ["Riya Kapoor", "Aditya Joshi", "Meghna Iyer", "Kunal Shah", "Divya Nair"];
+      const customerName = names[Math.floor(Math.random() * names.length)];
+      return createOrder({
+        type: "delivery",
+        channel: platform,
+        customerName,
+        customerPhone: "98450" + Math.floor(10000 + Math.random() * 89999),
+        deliveryAddress: "Indiranagar 100ft Rd, Bengaluru",
+        items: [
+          {
+            id: `oi-${Date.now()}-1`,
+            menuItemId: itemA.id,
+            name: itemA.name,
+            price: platform === "Swiggy" ? itemA.channelPrices.swiggy : itemA.channelPrices.zomato,
+            quantity: 1,
+            vegType: itemA.vegType,
+            station: itemA.station,
+          },
+          {
+            id: `oi-${Date.now()}-2`,
+            menuItemId: itemB.id,
+            name: itemB.name,
+            price: platform === "Swiggy" ? itemB.channelPrices.swiggy : itemB.channelPrices.zomato,
+            quantity: 1,
+            vegType: itemB.vegType,
+            station: itemB.station,
+          },
+        ],
+        packagingCharge: 30,
+        paymentMode: "UPI",
+        paymentStatus: "paid",
+      });
+    },
+    [createOrder, state.menuItems]
+  );
+
+  // Owner Back Office
+  const toggleMenuItemAvailability = useCallback((itemId: string) => {
+    let nextAvailable = true;
+    setState((prev) => ({
+      ...prev,
+      menuItems: prev.menuItems.map((m) => {
+        if (m.id !== itemId) return m;
+        nextAvailable = !m.available;
+        return { ...m, available: nextAvailable };
+      }),
+    }));
+    if (supabaseQueries.isEnabled()) {
+      supabaseQueries.toggleMenuItemStock(itemId, nextAvailable).catch(() => {});
+    }
+  }, []);
+
+  const addMenuItem = useCallback(
+    (item: Omit<MenuItem, "id">) => {
+      setState((prev) => ({
+        ...prev,
+        menuItems: [
+          { ...item, outletId: item.outletId || activeBrandId, id: `item-${Date.now()}` },
+          ...prev.menuItems,
+        ],
+      }));
+    },
+    [activeBrandId]
+  );
+
+  const updateMenuItemPrice = useCallback((itemId: string, price: number) => {
+    setState((prev) => ({
+      ...prev,
+      menuItems: prev.menuItems.map((m) =>
+        m.id === itemId
+          ? {
+              ...m,
+              price,
+              channelPrices: {
+                dineIn: price,
+                takeaway: price,
+                swiggy: Math.round(price * 1.12),
+                zomato: Math.round(price * 1.12),
+              },
+            }
+          : m
+      ),
+    }));
+  }, []);
+
+  const addTable = useCallback((table: Omit<DiningTable, "id" | "status">) => {
+    setState((prev) => ({
+      ...prev,
+      tables: [...prev.tables, { ...table, id: `t-${Date.now()}`, status: "free" }],
+    }));
+  }, []);
+
+  const adjustInventory = useCallback((itemId: string, delta: number) => {
+    let updatedStock = 0;
+    setState((prev) => ({
+      ...prev,
+      inventory: prev.inventory.map((inv) => {
+        if (inv.id !== itemId) return inv;
+        updatedStock = Math.max(0, Number((inv.currentStock + delta).toFixed(1)));
+        return {
+          ...inv,
+          currentStock: updatedStock,
+          lastUpdated: "Just now",
+        };
+      }),
+    }));
+    if (supabaseQueries.isEnabled()) {
+      supabaseQueries.updateInventoryStock(itemId, updatedStock).catch(() => {});
+    }
+  }, []);
+
+  const addWastage = useCallback((entry: Omit<WastageLog, "id" | "date">) => {
+    setState((prev) => ({
+      ...prev,
+      wastage: [{ ...entry, id: `wst-${Date.now()}`, date: "Just now" }, ...prev.wastage],
+    }));
+  }, []);
+
+  const toggleCoupon = useCallback((couponId: string) => {
+    setState((prev) => ({
+      ...prev,
+      coupons: prev.coupons.map((c) => (c.id === couponId ? { ...c, active: !c.active } : c)),
+    }));
+  }, []);
+
+  const addCoupon = useCallback((coupon: Omit<Coupon, "id" | "usageCount">) => {
+    setState((prev) => ({
+      ...prev,
+      coupons: [{ ...coupon, id: `cp-${Date.now()}`, usageCount: 0 }, ...prev.coupons],
+    }));
+  }, []);
+
+  const addStaff = useCallback((member: Omit<StaffMember, "id">) => {
+    setState((prev) => ({
+      ...prev,
+      staff: [{ ...member, id: `st-${Date.now()}` }, ...prev.staff],
+    }));
+  }, []);
+
+  const toggleStaff = useCallback((staffId: string) => {
+    setState((prev) => ({
+      ...prev,
+      staff: prev.staff.map((s) => (s.id === staffId ? { ...s, active: !s.active } : s)),
+    }));
+  }, []);
+
+  // Super Admin & Support
+  const addBrandOutlet = useCallback((outlet: Omit<BrandOutlet, "id" | "onboardingSteps">) => {
+    const cleanSlug = (outlet.slug || outlet.brandName)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    setState((prev) => {
+      const newId = `bo-${Date.now()}`;
+      const created: BrandOutlet = {
+        ...outlet,
+        theme: outlet.theme || "crimson",
+        slug: cleanSlug || `outlet-${Date.now()}`,
+        id: newId,
+        onboardingSteps: [
+          { label: "Menu & Variants Uploaded", done: false },
+          { label: "GST & Invoice Profile Verified", done: false },
+          { label: "ESC/POS Thermal Printers Tested", done: false },
+          { label: "Staff & Captain Training Done", done: false },
+        ],
+      };
+      const starterItems: MenuItem[] = [
+        {
+          id: `item-${newId}-1`,
+          outletId: newId,
+          name: `${outlet.brandName} Chef's Signature Platter`,
+          categoryId: "cat-starters",
+          price: 340,
+          vegType: "veg",
+          station: "Main Kitchen",
+          available: true,
+          bestseller: true,
+          description: `House specialty crafted fresh at ${outlet.brandName} (${outlet.outletName}).`,
+          image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80",
+          variants: [],
+          addons: [],
+          prepTimeMins: 14,
+          channelPrices: { dineIn: 340, takeaway: 340, swiggy: 380, zomato: 380 },
+        },
+        {
+          id: `item-${newId}-2`,
+          outletId: newId,
+          name: `${outlet.brandName} House Special Bowl`,
+          categoryId: "cat-mains",
+          price: 290,
+          vegType: "non-veg",
+          station: "Main Kitchen",
+          available: true,
+          description: "Balanced signature main course served hot with house accompaniments.",
+          image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80",
+          variants: [],
+          addons: [],
+          prepTimeMins: 16,
+          channelPrices: { dineIn: 290, takeaway: 290, swiggy: 325, zomato: 325 },
+        },
+      ];
+      const log: AuditLog = {
+        id: `al-${Date.now()}`,
+        actor: "Super Admin",
+        action: `Provisioned Outlet (${outlet.plan}) → /r/${created.slug}`,
+        target: `${outlet.brandName} — ${outlet.outletName}`,
+        timestamp: "Just now",
+      };
+      return {
+        ...prev,
+        brandOutlets: [created, ...prev.brandOutlets],
+        menuItems: [...starterItems, ...prev.menuItems],
+        auditLogs: [log, ...prev.auditLogs],
+      };
+    });
+  }, []);
+
+  const updateBrandOutletWebsite = useCallback((outletId: string, slug: string, customDomain: string) => {
+    const cleanSlug = slug
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    setState((prev) => ({
+      ...prev,
+      brandOutlets: prev.brandOutlets.map((b) =>
+        b.id === outletId ? { ...b, slug: cleanSlug || b.slug, customDomain: customDomain.trim() } : b
+      ),
+    }));
+    if (supabaseQueries.isEnabled() && cleanSlug) {
+      supabaseQueries.updateOutletWebsite(outletId, cleanSlug, customDomain.trim()).catch(() => {});
+    }
+  }, []);
+
+  const updateBrandOutletTheme = useCallback((outletId: string, theme: BrandTheme) => {
+    setState((prev) => ({
+      ...prev,
+      brandOutlets: prev.brandOutlets.map((b) => (b.id === outletId ? { ...b, theme } : b)),
+    }));
+  }, []);
+
+  const toggleBrandOutletStatus = useCallback((outletId: string) => {
+    setState((prev) => {
+      const target = prev.brandOutlets.find((b) => b.id === outletId);
+      const nextStatus: BrandOutlet["status"] = target?.status === "suspended" ? "active" : "suspended";
+      const log: AuditLog = {
+        id: `al-${Date.now()}`,
+        actor: "Super Admin",
+        action: nextStatus === "active" ? "Activated Outlet" : "Suspended Outlet",
+        target: target ? `${target.brandName} — ${target.outletName}` : outletId,
+        timestamp: "Just now",
+      };
+      return {
+        ...prev,
+        brandOutlets: prev.brandOutlets.map((b) => (b.id === outletId ? { ...b, status: nextStatus } : b)),
+        auditLogs: [log, ...prev.auditLogs],
+      };
+    });
+  }, []);
+
+  const toggleOutletAddon = useCallback((outletId: string, addon: string) => {
+    setState((prev) => ({
+      ...prev,
+      brandOutlets: prev.brandOutlets.map((b) => {
+        if (b.id !== outletId) return b;
+        const exists = b.addons.includes(addon);
+        return {
+          ...b,
+          addons: exists ? b.addons.filter((a) => a !== addon) : [...b.addons, addon],
+        };
+      }),
+    }));
+  }, []);
+
+  const toggleOnboardingStep = useCallback((outletId: string, stepIndex: number) => {
+    setState((prev) => ({
+      ...prev,
+      brandOutlets: prev.brandOutlets.map((b) => {
+        if (b.id !== outletId) return b;
+        return {
+          ...b,
+          onboardingSteps: b.onboardingSteps.map((s, idx) => (idx === stepIndex ? { ...s, done: !s.done } : s)),
+        };
+      }),
+    }));
+  }, []);
+
+  const addDemoLead = useCallback((lead: Omit<DemoLead, "id" | "status" | "createdAt">) => {
+    setState((prev) => ({
+      ...prev,
+      demoLeads: [
+        {
+          ...lead,
+          id: `ld-${Date.now()}`,
+          status: "New",
+          createdAt: "Just now",
+        },
+        ...prev.demoLeads,
+      ],
+    }));
+    if (supabaseQueries.isEnabled()) {
+      supabaseQueries.createDemoLead(lead).catch(() => {});
+    }
+  }, []);
+
+  const updateLeadStatus = useCallback((leadId: string, status: DemoLead["status"]) => {
+    setState((prev) => ({
+      ...prev,
+      demoLeads: prev.demoLeads.map((l) => (l.id === leadId ? { ...l, status } : l)),
+    }));
+    if (supabaseQueries.isEnabled()) {
+      supabaseQueries.updateLeadStatus(leadId, status).catch(() => {});
+    }
+  }, []);
+
+  const addSupportTicket = useCallback(
+    (ticket: Omit<SupportTicket, "id" | "status" | "createdAt" | "messages">, initialMessage: string) => {
+      const created: SupportTicket = {
+        ...ticket,
+        id: `TKT-${Math.floor(4100 + Math.random() * 899)}`,
+        status: "Open",
+        createdAt: "Just now",
+        messages: [{ sender: ticket.outletName, text: initialMessage, time: "Just now" }],
+      };
+      setState((prev) => ({
+        ...prev,
+        tickets: [created, ...prev.tickets],
+      }));
+      if (supabaseQueries.isEnabled()) {
+        supabaseQueries.createSupportTicket(created).catch(() => {});
+      }
+      return created;
+    },
+    []
+  );
+
+  const replySupportTicket = useCallback((ticketId: string, sender: string, text: string) => {
+    setState((prev) => ({
+      ...prev,
+      tickets: prev.tickets.map((t) =>
+        t.id === ticketId
+          ? {
+              ...t,
+              status: t.status === "Open" ? "In Progress" : t.status,
+              messages: [...t.messages, { sender, text, time: "Just now" }],
+            }
+          : t
+      ),
+    }));
+  }, []);
+
+  const updateTicketStatus = useCallback((ticketId: string, status: SupportTicket["status"]) => {
+    setState((prev) => ({
+      ...prev,
+      tickets: prev.tickets.map((t) => (t.id === ticketId ? { ...t, status } : t)),
+    }));
+    if (supabaseQueries.isEnabled()) {
+      supabaseQueries.updateTicketStatus(ticketId, status).catch(() => {});
+    }
+  }, []);
+
+  const resetDemoData = useCallback(() => {
+    localStorage.removeItem(STORAGE_KEY);
+    setState(DEFAULT_PERSISTED);
+    setOfflineMode(false);
+  }, []);
+
+  return (
+    <PosContext.Provider
+      value={{
+        hydrated,
+        selectedOutletId,
+        setSelectedOutletId,
+        activeBrandId,
+        setActiveBrandId,
+        currentBrandOutlet,
+        getMenuItemsForOutlet,
+        offlineMode,
+        toggleOfflineMode,
+        syncOfflineOrders,
+        categories: INITIAL_CATEGORIES,
+        menuItems: getMenuItemsForOutlet(currentBrandOutlet?.id || "bo-1"),
+        tables: state.tables,
+        orders: state.orders,
+        inventory: state.inventory,
+        wastage: state.wastage,
+        staff: state.staff,
+        customers: state.customers,
+        coupons: state.coupons,
+        brandOutlets: state.brandOutlets,
+        demoLeads: state.demoLeads,
+        tickets: state.tickets,
+        auditLogs: state.auditLogs,
+        ownerAlerts: state.ownerAlerts,
+        createOrder,
+        appendItemsToOrder,
+        settleOrder,
+        cancelOrder,
+        updateKotStatus,
+        recallKot,
+        toggleOrderItemPrepared,
+        verifyRiderOtp,
+        requestTableBill,
+        callWaiter,
+        clearWaiterCall,
+        mergeTables,
+        simulateAggregatorOrder,
+        toggleMenuItemAvailability,
+        addMenuItem,
+        updateMenuItemPrice,
+        addTable,
+        adjustInventory,
+        addWastage,
+        toggleCoupon,
+        addCoupon,
+        addStaff,
+        toggleStaff,
+        addBrandOutlet,
+        updateBrandOutletWebsite,
+        updateBrandOutletTheme,
+        toggleBrandOutletStatus,
+        toggleOutletAddon,
+        toggleOnboardingStep,
+        addDemoLead,
+        updateLeadStatus,
+        addSupportTicket,
+        replySupportTicket,
+        updateTicketStatus,
+        resetDemoData,
+      }}
+    >
+      {children}
+    </PosContext.Provider>
+  );
+}
+
+export function usePos() {
+  const ctx = useContext(PosContext);
+  if (!ctx) throw new Error("usePos must be used within PosProvider");
+  return ctx;
+}
