@@ -185,14 +185,28 @@ export function MarketingFooter() {
 
       {/* Bottom Legal Bar */}
       <div className="relative border-t border-emerald-300/15">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-emerald-200/55">
-          <p>© {new Date().getFullYear()} DinePulse Technologies Pvt. Ltd. All rights reserved.</p>
-          <div className="flex flex-wrap items-center gap-5">
-            <Link href="/contact" className="hover:text-[#7CE88F] transition">Privacy Policy</Link>
-            <Link href="/contact" className="hover:text-[#7CE88F] transition">Terms of Service</Link>
-            <Link href="/contact" className="hover:text-[#7CE88F] transition">Refund Policy</Link>
-            <Link href="/contact" className="hover:text-[#7CE88F] transition">Security &amp; SLA</Link>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-emerald-200/60">
+          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-5">
+            <p>© {new Date().getFullYear()} RAKVIH Solutions Pvt. Ltd. All rights reserved.</p>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link href="/contact" className="hover:text-[#7CE88F] transition">Privacy Policy</Link>
+              <Link href="/contact" className="hover:text-[#7CE88F] transition">Terms of Service</Link>
+              <Link href="/contact" className="hover:text-[#7CE88F] transition">Refund Policy</Link>
+              <Link href="/contact" className="hover:text-[#7CE88F] transition">Security &amp; SLA</Link>
+            </div>
           </div>
+
+          <a
+            href="https://www.rakvih.in"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/[0.04] border border-emerald-300/20 text-emerald-100/90 font-semibold shrink-0 transition-all duration-300 hover:border-[#FACC15]/80 hover:bg-[#FACC15]/10 hover:text-white hover:shadow-[0_0_20px_rgba(250,204,21,0.45)]"
+          >
+            <span>Developed &amp; powered by:-</span>
+            <span className="font-extrabold tracking-wide text-[#FACC15] transition-all duration-300 group-hover:text-[#FEF08A] group-hover:drop-shadow-[0_0_10px_rgba(250,204,21,0.95)]">
+              RAKVIH
+            </span>
+          </a>
         </div>
       </div>
     </footer>

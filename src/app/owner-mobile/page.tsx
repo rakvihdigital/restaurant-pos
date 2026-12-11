@@ -14,10 +14,19 @@ import {
   Maximize2,
 } from "lucide-react";
 import { AppTopbar } from "@/components/layout/AppTopbar";
+import { PlanGate } from "@/components/auth/PlanGate";
 import { usePos } from "@/context/PosContext";
 import { OUTLETS } from "@/data/seedData";
 
 export default function OwnerMobileAppPage() {
+  return (
+    <PlanGate module="owner_mobile">
+      <OwnerMobileWorkspace />
+    </PlanGate>
+  );
+}
+
+function OwnerMobileWorkspace() {
   const { orders, ownerAlerts, tables } = usePos();
   const [phoneFrame, setPhoneFrame] = useState(true);
   const [activeTab, setActiveTab] = useState<"live" | "outlets" | "alerts" | "zreport">("live");

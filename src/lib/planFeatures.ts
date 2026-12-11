@@ -1,4 +1,4 @@
-import { BrandOutlet } from "@/types/pos";
+import { BrandOutlet, WebsiteTemplateId } from "@/types/pos";
 
 export type PlanModuleId =
   | "pos"
@@ -11,7 +11,11 @@ export type PlanModuleId =
   | "kiosk"
   | "inventory"
   | "crm"
-  | "coupons";
+  | "coupons"
+  | "aggregators"
+  | "owner_mobile"
+  | "premium_themes"
+  | "custom_domain";
 
 export interface ModuleEntitlementMeta {
   id: PlanModuleId;
@@ -22,27 +26,33 @@ export interface ModuleEntitlementMeta {
   includedPlans: BrandOutlet["plan"][];
 }
 
+export const ENTERPRISE_ONLY_TEMPLATES: WebsiteTemplateId[] = [
+  "royal-dine",
+  "midnight-lounge",
+];
+
 export const MODULE_META: Record<PlanModuleId, ModuleEntitlementMeta> = {
   pos: {
     id: "pos",
     title: "POS Cashier Terminal",
-    description: "Fast dine-in, takeaway, and delivery billing with GST invoices.",
+    description: "Fast dine-in, takeaway, and delivery billing with GST invoices & barcode scanner.",
     requiredPlanLabel: "Core POS",
     includedPlans: ["Core POS", "Growth Suite", "Enterprise"],
   },
   owner: {
     id: "owner",
     title: "Owner Admin Panel",
-    description: "Sales analytics, menu management, tables, staff, and reports.",
+    description: "Sales analytics, menu management, tables, staff permissions, and GST reports.",
     requiredPlanLabel: "Core POS",
     includedPlans: ["Core POS", "Growth Suite", "Enterprise"],
   },
   token: {
     id: "token",
     title: "Token Display TV",
-    description: "Live counter token board for QSR and takeaway pickup.",
-    requiredPlanLabel: "Core POS",
-    includedPlans: ["Core POS", "Growth Suite", "Enterprise"],
+    description: "Live counter token board and Swiggy/Zomato rider OTP dispatch screen.",
+    requiredAddon: "Token Display",
+    requiredPlanLabel: "Growth Suite or Token Display Add-On",
+    includedPlans: ["Growth Suite", "Enterprise"],
   },
   kds: {
     id: "kds",
@@ -63,17 +73,47 @@ export const MODULE_META: Record<PlanModuleId, ModuleEntitlementMeta> = {
   qr: {
     id: "qr",
     title: "QR Table Ordering",
-    description: "Contactless dine-in QR menu with direct KOT and bill request.",
+    description: "Contactless dine-in QR menu with direct KOT, waiter call, and UPI pay.",
     requiredAddon: "QR Ordering",
     requiredPlanLabel: "Growth Suite or QR Ordering Add-On",
     includedPlans: ["Growth Suite", "Enterprise"],
   },
   storefront: {
     id: "storefront",
-    title: "Branded Website & Online Storefront",
-    description: "Zero-commission direct ordering website with customer accounts and table reservations.",
+    title: "Branded Website, Direct Ordering & Table Booking",
+    description: "Zero-commission restaurant website with online ordering, customer accounts, and live table booking.",
     requiredAddon: "Online Storefront",
     requiredPlanLabel: "Growth Suite or Online Storefront Add-On",
+    includedPlans: ["Growth Suite", "Enterprise"],
+  },
+  inventory: {
+    id: "inventory",
+    title: "Recipe Inventory & Wastage Control",
+    description: "Raw material stock tracking, low-stock alerts, vendor records, and wastage cost logs.",
+    requiredAddon: "Inventory Pro",
+    requiredPlanLabel: "Growth Suite or Inventory Pro Add-On",
+    includedPlans: ["Growth Suite", "Enterprise"],
+  },
+  crm: {
+    id: "crm",
+    title: "CRM & Guest Loyalty",
+    description: "Outlet-scoped guest directory, loyalty points tiers, and repeat visit insights.",
+    requiredPlanLabel: "Growth Suite",
+    includedPlans: ["Growth Suite", "Enterprise"],
+  },
+  coupons: {
+    id: "coupons",
+    title: "Coupons & Promo Campaigns",
+    description: "Percentage and flat discount codes across POS, QR, and online storefront.",
+    requiredPlanLabel: "Growth Suite",
+    includedPlans: ["Growth Suite", "Enterprise"],
+  },
+  aggregators: {
+    id: "aggregators",
+    title: "Swiggy & Zomato Integration",
+    description: "Auto-accept aggregator orders, channel menu pricing, and rider OTP verification.",
+    requiredAddon: "Swiggy/Zomato Sync",
+    requiredPlanLabel: "Growth Suite or Swiggy/Zomato Add-On",
     includedPlans: ["Growth Suite", "Enterprise"],
   },
   kiosk: {
@@ -84,27 +124,26 @@ export const MODULE_META: Record<PlanModuleId, ModuleEntitlementMeta> = {
     requiredPlanLabel: "Enterprise or Self-Order Kiosk Add-On",
     includedPlans: ["Enterprise"],
   },
-  inventory: {
-    id: "inventory",
-    title: "Inventory Pro & Wastage Control",
-    description: "Raw material stock tracking, low-stock alerts, and wastage cost logs.",
-    requiredAddon: "Inventory Pro",
-    requiredPlanLabel: "Enterprise or Inventory Pro Add-On",
+  owner_mobile: {
+    id: "owner_mobile",
+    title: "Owner Mobile PWA",
+    description: "Real-time mobile sales pulse, multi-outlet numbers, and instant void/low-stock alerts.",
+    requiredPlanLabel: "Enterprise",
     includedPlans: ["Enterprise"],
   },
-  crm: {
-    id: "crm",
-    title: "CRM & Guest Loyalty",
-    description: "Outlet-scoped guest directory, loyalty tiers, and repeat visit insights.",
-    requiredPlanLabel: "Growth Suite",
-    includedPlans: ["Growth Suite", "Enterprise"],
+  premium_themes: {
+    id: "premium_themes",
+    title: "Luxury Website Themes (Royal Fine Dine & Midnight Lounge)",
+    description: "Unlock all 5 structural website templates including full-bleed serif fine-dine and dark-mode lounge layouts.",
+    requiredPlanLabel: "Enterprise",
+    includedPlans: ["Enterprise"],
   },
-  coupons: {
-    id: "coupons",
-    title: "Coupons & Promo Campaigns",
-    description: "Percentage and flat discount codes across POS, QR, and online storefront.",
-    requiredPlanLabel: "Growth Suite",
-    includedPlans: ["Growth Suite", "Enterprise"],
+  custom_domain: {
+    id: "custom_domain",
+    title: "Custom Brand Domain Mapping",
+    description: "Publish your restaurant website on your own domain (e.g. order.yourbrand.in).",
+    requiredPlanLabel: "Enterprise",
+    includedPlans: ["Enterprise"],
   },
 };
 
@@ -118,18 +157,25 @@ export function hasModuleAccess(
   const meta = MODULE_META[moduleId];
   if (!meta) return true;
 
-  // Always-included core modules
-  if (moduleId === "pos" || moduleId === "owner" || moduleId === "token") {
+  // Included directly in the outlet's subscribed plan tier
+  if (meta.includedPlans.includes(outlet.plan)) {
     return true;
   }
 
-  // Add-on controlled modules respect explicit Super Admin add-on toggles
-  if (meta.requiredAddon) {
-    return outlet.addons.includes(meta.requiredAddon);
+  // Or unlocked individually via Super Admin Add-On toggle
+  if (meta.requiredAddon && outlet.addons.includes(meta.requiredAddon)) {
+    return true;
   }
 
-  // Plan-tier modules (CRM, Coupons)
-  return meta.includedPlans.includes(outlet.plan);
+  return false;
+}
+
+export function isTemplateAllowedForOutlet(
+  outlet: BrandOutlet | undefined,
+  templateId: WebsiteTemplateId
+): boolean {
+  if (!ENTERPRISE_ONLY_TEMPLATES.includes(templateId)) return true;
+  return hasModuleAccess(outlet, "premium_themes");
 }
 
 export function getRequiredPlanLabel(moduleId: PlanModuleId): string {

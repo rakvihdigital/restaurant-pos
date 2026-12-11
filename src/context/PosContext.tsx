@@ -23,6 +23,7 @@ import {
   SupportTicket,
   TableReservation,
   WastageLog,
+  WebsiteConfig,
 } from "@/types/pos";
 import {
   INITIAL_AUDIT_LOGS,
@@ -161,6 +162,7 @@ interface PosContextType {
   addBrandOutlet: (outlet: Omit<BrandOutlet, "id" | "onboardingSteps">) => BrandOutlet;
   updateBrandOutletWebsite: (outletId: string, slug: string, customDomain: string) => void;
   updateBrandOutletTheme: (outletId: string, theme: BrandTheme) => void;
+  updateBrandOutletWebsiteConfig: (outletId: string, config: Partial<WebsiteConfig>) => void;
   toggleBrandOutletStatus: (outletId: string) => void;
   markOutletInvoicePaid: (outletId: string, paymentMode?: string, paymentRef?: string) => void;
   toggleOutletAddon: (outletId: string, addon: string) => void;
@@ -1192,6 +1194,29 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
+  const updateBrandOutletWebsiteConfig = useCallback(
+    (outletId: string, config: Partial<WebsiteConfig>) => {
+      setState((prev) => ({
+        ...prev,
+        brandOutlets: prev.brandOutlets.map((b) => {
+          if (b.id !== outletId) return b;
+          const merged: WebsiteConfig = {
+            template: b.websiteConfig?.template || "street-bistro",
+            ...b.websiteConfig,
+            ...config,
+          };
+          return {
+            ...b,
+            websiteConfig: merged,
+            tagline: config.heroSubtitle !== undefined ? config.heroSubtitle : b.tagline,
+            heroImage: config.desktopBannerUrl || b.heroImage,
+          };
+        }),
+      }));
+    },
+    []
+  );
+
   const markOutletInvoicePaid = useCallback(
     (outletId: string, paymentMode = "UPI / NEFT", paymentRef?: string) => {
       setState((prev) => {
@@ -1627,6 +1652,7 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
         addBrandOutlet,
         updateBrandOutletWebsite,
         updateBrandOutletTheme,
+        updateBrandOutletWebsiteConfig,
         toggleBrandOutletStatus,
         markOutletInvoicePaid,
         toggleOutletAddon,

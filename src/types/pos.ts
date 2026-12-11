@@ -1,6 +1,12 @@
 export type VegType = "veg" | "non-veg" | "egg";
 export type KitchenStation = "Main Kitchen" | "Tandoor" | "Bar & Beverages" | "Desserts";
 export type BrandTheme = "crimson" | "amber" | "emerald" | "indigo";
+export type WebsiteTemplateId =
+  | "royal-dine"
+  | "street-bistro"
+  | "minimal-cafe"
+  | "cloud-express"
+  | "midnight-lounge";
 
 export interface MenuVariant {
   id: string;
@@ -23,6 +29,8 @@ export interface MenuCategory {
 export interface MenuItem {
   id: string;
   outletId?: string;
+  sku?: string;
+  barcode?: string;
   name: string;
   categoryId: string;
   description: string;
@@ -198,6 +206,27 @@ export interface Coupon {
   usageCount: number;
 }
 
+export interface WebsiteConfig {
+  template: WebsiteTemplateId;
+  logoUrl?: string;
+  desktopBannerUrl?: string;
+  mobileBannerUrl?: string;
+  heroBadge?: string;
+  heroHeadline?: string;
+  heroSubtitle?: string;
+  aboutTitle?: string;
+  aboutStory?: string;
+  openingHoursWeekday?: string;
+  openingHoursWeekend?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  whatsappNumber?: string;
+  addressLine?: string;
+  showReservations?: boolean;
+  showReviews?: boolean;
+  showGallery?: boolean;
+}
+
 export interface BrandOutlet {
   id: string;
   brandName: string;
@@ -209,6 +238,7 @@ export interface BrandOutlet {
   theme?: BrandTheme;
   tagline?: string;
   heroImage?: string;
+  websiteConfig?: WebsiteConfig;
   city: string;
   outletType: string;
   plan: "Core POS" | "Growth Suite" | "Enterprise";

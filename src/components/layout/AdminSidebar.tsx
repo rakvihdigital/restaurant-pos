@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, LogOut, Search, Bell, Crown, ChevronDown } from "lucide-react";
-import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export interface SidebarNavItem {
   label: string;
@@ -53,16 +52,30 @@ export function AdminSidebar({
         }}
       />
 
-      {/* Brand Header */}
-      <div className="px-5 h-16 flex items-center justify-between border-b border-[#EDF5E8] shrink-0 relative z-10">
-        <BrandLogo variant="light" size="sm" title={brandTitle} subtitle={brandSubtitle} />
-        <button
-          onClick={() => setMobileOpen(false)}
-          className="lg:hidden p-1.5 rounded-xl text-[#4B6355] hover:bg-[#ECF9E6]"
-          aria-label="Close sidebar"
-        >
-          <X className="w-5 h-5" />
-        </button>
+      {/* Brand Header (Stacked layout so wide RAKVIH logo & console title are both 100% visible) */}
+      <div className="px-4 py-3.5 border-b border-[#EDF5E8] shrink-0 relative z-10 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <img
+            src="/images/rakvih-logo.png.webp"
+            alt={brandTitle}
+            className="h-9 w-auto max-w-[155px] object-contain"
+          />
+          <button
+            onClick={() => setMobileOpen(false)}
+            className="lg:hidden p-1.5 rounded-xl text-[#4B6355] hover:bg-[#ECF9E6] shrink-0"
+            aria-label="Close sidebar"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        <div className="px-2.5 py-1.5 rounded-xl bg-[#F4FBF0] border border-[#E2F0DA] leading-tight">
+          <p className="text-xs font-extrabold text-[#16212E] truncate">{brandTitle}</p>
+          {brandSubtitle && (
+            <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#2E9240] truncate mt-0.5">
+              {brandSubtitle}
+            </p>
+          )}
+        </div>
       </div>
 
       {/* Optional Outlet Selector or Quick Status */}

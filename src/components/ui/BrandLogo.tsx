@@ -6,6 +6,7 @@ interface BrandLogoProps {
   size?: "sm" | "md" | "lg";
   title?: string;
   truncate?: boolean;
+  logoUrl?: string;
 }
 
 export function BrandLogo({
@@ -14,95 +15,94 @@ export function BrandLogo({
   size = "md",
   title,
   truncate = false,
+  logoUrl,
 }: BrandLogoProps) {
-  const iconBox =
-    size === "sm"
-      ? "w-8 h-8 rounded-xl"
-      : size === "lg"
-        ? "w-11 h-11 rounded-2xl"
-        : "w-9 h-9 rounded-xl";
-
-  const titleClass =
-    size === "sm"
-      ? "text-base"
-      : size === "lg"
-        ? "text-2xl"
-        : "text-xl";
-
   const isDark = variant === "dark";
 
-  return (
-    <div
-      className={`inline-flex items-center gap-2.5 select-none ${
-        truncate ? "min-w-0 max-w-full" : "shrink-0"
-      }`}
-    >
-      {/* Custom SVG Emblem in Leaf-Green & Warm Gold Theme Palette */}
-      <div
-        style={{
-          background:
-            "linear-gradient(135deg, #43B856 0%, #2E9240 55%, #1E7734 100%)",
-        }}
-        className={`${iconBox} flex items-center justify-center shadow-brand ring-1 ring-white/50 shrink-0`}
-      >
-        <svg
-          viewBox="0 0 32 32"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="w-[64%] h-[64%]"
-          aria-hidden="true"
-        >
-          <circle cx="16" cy="6.5" r="2" fill="#FFFFFF" />
-          <path
-            d="M6.5 21C6.5 14.925 10.753 10 16 10C21.247 10 25.5 14.925 25.5 21"
-            stroke="#FFFFFF"
-            strokeWidth="2.3"
-            strokeLinecap="round"
-          />
-          <path
-            d="M9.5 19.5H12.8L14.6 15.2L17.4 21.2L19.3 17.5H22.5"
-            stroke="#FDE047"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M4.5 24.5H27.5"
-            stroke="#FFFFFF"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-        </svg>
-      </div>
+  // When a restaurant/portal title is provided (e.g. AppTopbar, POS, Storefront), keep logo + divider + title crisp and never clipped
+  if (title) {
+    const imgHeight =
+      size === "sm"
+        ? "h-7 sm:h-9 max-w-[96px] sm:max-w-[132px]"
+        : size === "lg"
+        ? "h-11 sm:h-13 max-w-[155px] sm:max-w-[195px]"
+        : "h-9 sm:h-11 max-w-[125px] sm:max-w-[165px]";
+    const titleClass =
+      size === "sm"
+        ? "text-sm sm:text-base"
+        : size === "lg"
+        ? "text-xl sm:text-2xl"
+        : "text-base sm:text-xl";
 
-      <div className={`leading-tight ${truncate ? "min-w-0" : ""}`}>
-        {title ? (
+    return (
+      <div
+        className={`inline-flex items-center gap-2.5 sm:gap-3 select-none min-w-0 max-w-full ${
+          truncate ? "" : "shrink-0"
+        }`}
+      >
+        <img
+          src={logoUrl || "/images/rakvih-logo.png.webp"}
+          alt={title}
+          className={`${imgHeight} w-auto object-contain shrink-0`}
+        />
+
+        <span
+          aria-hidden="true"
+          className={`w-px h-6 shrink-0 ${
+            isDark ? "bg-white/20" : "bg-[#1A3A2A]/15"
+          }`}
+        />
+
+        <div className="leading-tight min-w-0">
           <span
-            className={`font-extrabold ${titleClass} tracking-tight block ${
-              truncate ? "truncate" : ""
-            } ${isDark ? "text-white" : "text-[#1A3A2A]"}`}
+            className={`font-extrabold ${titleClass} tracking-tight block truncate ${
+              isDark ? "text-white" : "text-[#1A3A2A]"
+            }`}
           >
             {title}
           </span>
-        ) : (
-          <span
-            className={`font-extrabold ${titleClass} tracking-tight block ${
-              truncate ? "truncate" : ""
-            } ${isDark ? "text-white" : "text-[#1A3A2A]"}`}
-          >
-            Dine<span className={isDark ? "text-[#6CE082]" : "text-[#2E9240]"}>Pulse</span>
-          </span>
-        )}
-        {subtitle && (
-          <span
-            className={`text-[10px] font-bold uppercase tracking-widest block -mt-0.5 ${
-              truncate ? "truncate" : ""
-            } ${isDark ? "text-emerald-200/80" : "text-[#5C7A68]"}`}
-          >
-            {subtitle}
-          </span>
-        )}
+          {subtitle && (
+            <span
+              className={`text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider block mt-0.5 truncate ${
+                isDark ? "text-emerald-200/80" : "text-[#5C7A68]"
+              }`}
+            >
+              {subtitle}
+            </span>
+          )}
+        </div>
       </div>
+    );
+  }
+
+  // Primary platform logo (Marketing Header, Footer, Login, Device Pairing, Staff PIN Gate)
+  const logoHeight =
+    size === "sm"
+      ? "h-10 sm:h-11"
+      : size === "lg"
+      ? "h-14 sm:h-16"
+      : "h-12 sm:h-14";
+
+  return (
+    <div
+      className={`inline-flex items-center gap-3 select-none ${
+        truncate ? "min-w-0 max-w-full" : "shrink-0"
+      }`}
+    >
+      <img
+        src="/images/rakvih-logo.png.webp"
+        alt="RAKVIH Restaurant POS"
+        className={`${logoHeight} w-auto object-contain shrink-0`}
+      />
+      {subtitle && (
+        <span
+          className={`hidden xl:inline-block text-[10px] font-extrabold uppercase tracking-widest ${
+            isDark ? "text-emerald-200/85" : "text-[#5C7A68]"
+          }`}
+        >
+          {subtitle}
+        </span>
+      )}
     </div>
   );
 }

@@ -8,10 +8,18 @@ interface AppTopbarProps {
   subtitle?: string;
   badge?: string;
   dark?: boolean;
+  logoUrl?: string;
   rightSlot?: React.ReactNode;
 }
 
-export function AppTopbar({ title, subtitle = "", badge, dark = false, rightSlot }: AppTopbarProps) {
+export function AppTopbar({
+  title,
+  subtitle = "",
+  badge,
+  dark = false,
+  logoUrl,
+  rightSlot,
+}: AppTopbarProps) {
   return (
     <header
       className={`sticky top-0 z-40 border-b backdrop-blur-md ${
@@ -22,7 +30,14 @@ export function AppTopbar({ title, subtitle = "", badge, dark = false, rightSlot
     >
       <div className="max-w-[1600px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2 sm:gap-3">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <BrandLogo variant={dark ? "dark" : "light"} size="sm" title={title} subtitle={subtitle} truncate />
+          <BrandLogo
+            variant={dark ? "dark" : "light"}
+            size="sm"
+            title={title}
+            subtitle={subtitle}
+            logoUrl={logoUrl}
+            truncate
+          />
           {badge && (
             <span
               className={`hidden md:inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider shrink-0 ${

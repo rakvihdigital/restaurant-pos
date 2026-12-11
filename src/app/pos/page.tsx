@@ -32,9 +32,11 @@ import {
   Award,
   Receipt,
   ShoppingBag,
+  ScanBarcode,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { StaffPinGate, StaffShiftBadge } from "@/components/auth/StaffPinGate";
+import { PosBarcodeScannerModal, getItemSku } from "@/components/pos/PosBarcodeScannerModal";
 import { usePos } from "@/context/PosContext";
 import {
   CustomerRecord,
@@ -117,6 +119,7 @@ function PosBillingWorkspace({
   const [mergeSrc, setMergeSrc] = useState("");
   const [mergeTgt, setMergeTgt] = useState("");
   const [showDayClose, setShowDayClose] = useState(false);
+  const [showScanner, setShowScanner] = useState(false);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -372,7 +375,7 @@ function PosBillingWorkspace({
           </nav>
         </div>
 
-        {/* Center Search Input */}
+        {/* Center Search / Barcode Input */}
         <div className="hidden lg:flex items-center flex-1 max-w-xs relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5" />
           <input
@@ -380,8 +383,24 @@ function PosBillingWorkspace({
             onChange={(e) =>
               posView === "menu" ? setSearch(e.target.value) : setCustomerSearch(e.target.value)
             }
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && posView === "menu" && search.trim()) {
+                const q = search.trim().toLowerCase();
+                const idx = menuItems.findIndex(
+                  (m, i) =>
+                    getItemSku(m, i).toLowerCase() === q || m.id.toLowerCase() === q
+                );
+                if (idx >= 0) {
+                  e.preventDefault();
+                  const item = menuItems[idx];
+                  addToCart(item);
+                  showToast(`Scanned ${getItemSku(item, idx)}: Added ${item.name}!`);
+                  setSearch("");
+                }
+              }
+            }}
             placeholder={
-              posView === "menu" ? "Search dish or code..." : "Search customer name or phone..."
+              posView === "menu" ? "Search dish or scan SKU (DP-101)..." : "Search customer name or phone..."
             }
             className="w-full pl-9 pr-4 py-1.5 rounded-full bg-[#F4F7EF] border border-white text-xs text-[#1A3A2A] focus:outline-none focus:bg-white focus:border-[#B5A5FF]"
           />
@@ -389,6 +408,14 @@ function PosBillingWorkspace({
 
         {/* Right Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            onClick={() => setShowScanner(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#2B1D73] hover:bg-[#3F2DA3] text-white text-xs font-extrabold shadow-xs transition"
+            title="Open Barcode / QR Item Scanner"
+          >
+            <ScanBarcode className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Scan Item</span>
+          </button>
           <button
             onClick={() => {
               const ord = simulateAggregatorOrder(Math.random() > 0.5 ? "Swiggy" : "Zomato");
@@ -864,7 +891,7 @@ function PosBillingWorkspace({
                         <div>
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-[10px] font-bold text-slate-400 truncate">
-                              {getCategoryName(item.categoryId)}
+                              {getCategoryName(item.categoryId)} · <span className="font-mono text-[#5B3EE8]">{getItemSku(item, menuItems.findIndex((m) => m.id === item.id))}</span>
                             </span>
                             <span className="text-xs sm:text-sm font-extrabold text-[#16212E] shrink-0">
                               ₹{item.price}
@@ -1448,6 +1475,17 @@ function PosBillingWorkspace({
           </div>
         </div>
       )}
+
+      {/* Barcode & QR Item Scanner Modal */}
+      <PosBarcodeScannerModal
+        open={showScanner}
+        onClose={() => setShowScanner(false)}
+        menuItems={menuItems}
+        onItemScanned={(item, code) => {
+          addToCart(item);
+          showToast(`Scanned ${code}: Added ${item.name} to bill!`);
+        }}
+      />
     </div>
   );
 }

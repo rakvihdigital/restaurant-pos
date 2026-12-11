@@ -4,20 +4,23 @@ import React, { useState } from "react";
 import { Volume2, VolumeX, Bike, CheckCircle2, Clock, Sparkles } from "lucide-react";
 import { AppTopbar } from "@/components/layout/AppTopbar";
 import { DevicePairingGate, PairedOutletBadge } from "@/components/auth/DevicePairingGate";
+import { PlanGate } from "@/components/auth/PlanGate";
 import { usePos } from "@/context/PosContext";
 import { BrandOutlet } from "@/types/pos";
 
 export default function TokenDisplayPage() {
   return (
-    <DevicePairingGate
-      deviceKey="token"
-      deviceLabel="Token & Rider Display TV"
-      deviceSubtitle="Pair this lobby TV screen once to your restaurant outlet. Runs unattended all day with live token announcements."
-    >
-      {(pairedOutlet, requestUnpair) => (
-        <TokenDisplayWorkspace pairedOutlet={pairedOutlet} requestUnpair={requestUnpair} />
-      )}
-    </DevicePairingGate>
+    <PlanGate module="token">
+      <DevicePairingGate
+        deviceKey="token"
+        deviceLabel="Token & Rider Display TV"
+        deviceSubtitle="Pair this lobby TV screen once to your restaurant outlet. Runs unattended all day with live token announcements."
+      >
+        {(pairedOutlet, requestUnpair) => (
+          <TokenDisplayWorkspace pairedOutlet={pairedOutlet} requestUnpair={requestUnpair} />
+        )}
+      </DevicePairingGate>
+    </PlanGate>
   );
 }
 

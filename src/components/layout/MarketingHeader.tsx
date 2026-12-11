@@ -71,9 +71,9 @@ export function MarketingHeader() {
             : "border-emerald-300/15"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[78px] flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] sm:h-[86px] flex items-center justify-between gap-4">
           <Link href="/" className="shrink-0">
-            <BrandLogo variant="dark" subtitle="Restaurant POS" />
+            <BrandLogo variant="dark" size="lg" subtitle="" />
           </Link>
 
           {/* Desktop Floating Glass Pill Rail */}
