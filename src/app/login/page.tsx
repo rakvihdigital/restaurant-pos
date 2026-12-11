@@ -55,7 +55,9 @@ export default function LoginPage() {
     }
 
     const expectedKey =
-      BRAND_APPEARANCE_BY_SLUG[matched.slug]?.contactHandle || `${matched.slug}-hq`;
+      matched.workspaceKey ||
+      BRAND_APPEARANCE_BY_SLUG[matched.slug]?.contactHandle ||
+      `${matched.slug}-hq`;
     if (accessKey.trim().toLowerCase() !== expectedKey.toLowerCase()) {
       setError(`Invalid workspace key for ${matched.brandName}. Expected: ${expectedKey}`);
       return;
@@ -104,8 +106,11 @@ export default function LoginPage() {
                   if (next === "/super-admin") {
                     setAccessKey("dinepulse-hq");
                   } else {
+                    const matchedOutlet = brandOutlets.find((b) => b.slug === outletSlug);
                     const key =
-                      BRAND_APPEARANCE_BY_SLUG[outletSlug]?.contactHandle || `${outletSlug}-hq`;
+                      matchedOutlet?.workspaceKey ||
+                      BRAND_APPEARANCE_BY_SLUG[outletSlug]?.contactHandle ||
+                      `${outletSlug}-hq`;
                     setAccessKey(key);
                   }
                 }}
@@ -177,7 +182,7 @@ export default function LoginPage() {
               const appearance = BRAND_APPEARANCE_BY_SLUG[b.slug];
               const themeKey = b.theme || appearance?.theme || "crimson";
               const swatch = BRAND_THEMES[themeKey].swatch;
-              const key = appearance?.contactHandle || `${b.slug}-hq`;
+              const key = b.workspaceKey || appearance?.contactHandle || `${b.slug}-hq`;
 
               return (
                 <button

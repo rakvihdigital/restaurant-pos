@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { AppTopbar } from "@/components/layout/AppTopbar";
 import { DevicePairingGate, PairedOutletBadge } from "@/components/auth/DevicePairingGate";
+import { PlanGate } from "@/components/auth/PlanGate";
 import { Modal } from "@/components/ui/Modal";
 import { usePos } from "@/context/PosContext";
 import { BrandOutlet, KitchenStation } from "@/types/pos";
@@ -52,15 +53,17 @@ function playKitchenChime() {
 
 export default function KdsPage() {
   return (
-    <DevicePairingGate
-      deviceKey="kds"
-      deviceLabel="Kitchen Display System (KDS)"
-      deviceSubtitle="Pair this kitchen display once to your restaurant outlet. Chefs receive live KOTs with zero daily login."
-    >
-      {(pairedOutlet, requestUnpair) => (
-        <KdsWorkspace pairedOutlet={pairedOutlet} requestUnpair={requestUnpair} />
-      )}
-    </DevicePairingGate>
+    <PlanGate module="kds">
+      <DevicePairingGate
+        deviceKey="kds"
+        deviceLabel="Kitchen Display System (KDS)"
+        deviceSubtitle="Pair this kitchen display once to your restaurant outlet. Chefs receive live KOTs with zero daily login."
+      >
+        {(pairedOutlet, requestUnpair) => (
+          <KdsWorkspace pairedOutlet={pairedOutlet} requestUnpair={requestUnpair} />
+        )}
+      </DevicePairingGate>
+    </PlanGate>
   );
 }
 

@@ -88,10 +88,12 @@ export interface Order {
   type: OrderType;
   channel: OrderChannel;
   outletId: string;
+  outletSlug?: string;
   tableId?: string;
   tableNumber?: string;
   customerName?: string;
   customerPhone?: string;
+  customerEmail?: string;
   deliveryAddress?: string;
   items: OrderItem[];
   subtotal: number;
@@ -145,6 +147,9 @@ export interface StaffMember {
 
 export interface CustomerRecord {
   id: string;
+  outletId?: string;
+  outletSlug?: string;
+  source?: "POS" | "QR" | "Storefront";
   name: string;
   phone: string;
   email: string;
@@ -153,6 +158,33 @@ export interface CustomerRecord {
   loyaltyPoints: number;
   tier: "Silver" | "Gold" | "Platinum";
   lastVisit: string;
+}
+
+export interface TableReservation {
+  id: string;
+  outletId: string;
+  outletSlug: string;
+  guestName: string;
+  guestPhone: string;
+  guestEmail?: string;
+  partySize: number;
+  date: string;
+  timeSlot: string;
+  seatingPreference: "Main Hall" | "AC Lounge" | "Rooftop Patio" | "Any";
+  specialRequests?: string;
+  status: "pending" | "confirmed" | "seated" | "cancelled";
+  createdAt: string;
+}
+
+export interface StorefrontAccount {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  password: string;
+  address: string;
+  outletSlug?: string;
+  createdAt: string;
 }
 
 export interface Coupon {
@@ -171,6 +203,7 @@ export interface BrandOutlet {
   brandName: string;
   outletName: string;
   slug: string;
+  workspaceKey?: string;
   customDomain?: string;
   ownerEmail?: string;
   theme?: BrandTheme;

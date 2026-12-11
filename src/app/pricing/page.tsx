@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckCircle2, Sparkles } from "lucide-react";
 import { MarketingHeader } from "@/components/layout/MarketingHeader";
 import { MarketingFooter } from "@/components/layout/MarketingFooter";
+import { ScrollProgressBar } from "@/components/marketing/ScrollMotion";
 
 const PLANS = [
   {
@@ -67,45 +68,48 @@ export default function PricingPage() {
   const [billingCycle, setBillingCycle] = useState<"annual" | "monthly">("annual");
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBFEF7]">
+    <div className="min-h-screen flex flex-col bg-[#FBFEF7] overflow-x-clip">
+      <ScrollProgressBar />
       <MarketingHeader />
 
-      {/* Pastel Mint-Lime Pricing Hero */}
+      {/* Signature Deep-Emerald Pricing Hero */}
       <section
         style={{
           background:
-            "linear-gradient(135deg, #F3FBE7 0%, #FBFEF7 52%, #EBF7EA 100%)",
+            "radial-gradient(circle at 80% 20%, rgba(57,169,75,0.24) 0%, transparent 45%), linear-gradient(135deg, #071D12 0%, #0E3320 52%, #13442A 100%)",
         }}
-        className="relative overflow-hidden text-ink-950 pt-14 pb-24 border-b border-[#E2EFD8]"
+        className="relative overflow-hidden text-white pt-16 pb-28 border-b border-emerald-400/20"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 right-10 w-[400px] h-[400px] rounded-full bg-[#DCF1BC]/60 blur-3xl animate-aurora"
+          className="pointer-events-none absolute -top-20 right-10 w-[400px] h-[400px] rounded-full bg-[#39A94B]/20 blur-3xl animate-aurora"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 left-10 w-[340px] h-[340px] rounded-full bg-[#D7F0C2]/50 blur-3xl animate-aurora-slow"
+          className="pointer-events-none absolute -bottom-24 left-10 w-[340px] h-[340px] rounded-full bg-[#F5B025]/10 blur-3xl animate-aurora-slow"
         />
 
         <div className="relative max-w-3xl mx-auto px-4 text-center space-y-4">
-          <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-[#EBF5DF] border border-[#D5EBC0] text-[#2A8B3C] text-xs font-extrabold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-[#F5A623]" /> Transparent Indian Pricing
+          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/[0.08] border border-emerald-300/25 text-[#8CF29E] text-xs font-extrabold uppercase tracking-wider">
+            <Sparkles className="w-3.5 h-3.5 text-[#F8C146]" /> Transparent Indian Pricing
           </span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight animate-fade-up">
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight animate-fade-up text-white">
             Simple per-outlet plans.{" "}
-            <span className="text-[#2E9240]">Zero hidden fees.</span>
+            <span className="bg-gradient-to-r from-[#8CF29E] to-[#F8C146] bg-clip-text text-transparent">
+              Zero hidden fees.
+            </span>
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 max-w-xl mx-auto animate-fade-up-1">
+          <p className="text-sm sm:text-base text-emerald-100/80 max-w-xl mx-auto animate-fade-up-1">
             Start with Core POS and activate KDS, Captain App, QR Ordering, or Direct Storefront anytime.
           </p>
 
-          <div className="pt-2 inline-flex items-center p-1.5 rounded-full bg-white border border-[#D8EBC3] shadow-soft">
+          <div className="pt-2 inline-flex items-center p-1.5 rounded-full bg-white/[0.08] border border-emerald-300/25 backdrop-blur-md">
             <button
               onClick={() => setBillingCycle("annual")}
               className={`px-5 py-2.5 rounded-full text-xs font-extrabold transition ${
                 billingCycle === "annual"
-                  ? "bg-gradient-to-r from-[#38AA4C] to-[#268B3C] text-white shadow-brand"
-                  : "text-slate-600 hover:text-ink-950"
+                  ? "bg-gradient-to-r from-[#7CE88F] to-[#43C45B] text-[#072013] shadow-brand"
+                  : "text-emerald-100/80 hover:text-white"
               }`}
             >
               Annual Billing <span className="ml-1 opacity-90">Save 22%</span>
@@ -114,8 +118,8 @@ export default function PricingPage() {
               onClick={() => setBillingCycle("monthly")}
               className={`px-5 py-2.5 rounded-full text-xs font-extrabold transition ${
                 billingCycle === "monthly"
-                  ? "bg-gradient-to-r from-[#38AA4C] to-[#268B3C] text-white shadow-brand"
-                  : "text-slate-600 hover:text-ink-950"
+                  ? "bg-gradient-to-r from-[#7CE88F] to-[#43C45B] text-[#072013] shadow-brand"
+                  : "text-emerald-100/80 hover:text-white"
               }`}
             >
               Monthly Billing

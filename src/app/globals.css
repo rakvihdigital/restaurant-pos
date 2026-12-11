@@ -204,9 +204,264 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0.32) 50%,
     transparent 100%
   );
-  animation: shimmerSweep 3.4s ease-in-out infinite;
+  animation: shimmerSweep 3.2s ease-in-out infinite;
   pointer-events: none;
+}
+
+/* Next-Level 3D Showcase & Hardware Motion Keyframes */
+@keyframes receiptPrint {
+  0%,
+  12% {
+    transform: translateY(22px);
+    opacity: 0.78;
+  }
+  45%,
+  85% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(22px);
+    opacity: 0.78;
+  }
+}
+
+@keyframes floatDepthA {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) rotate(-1deg);
+  }
+  50% {
+    transform: translate3d(4px, -14px, 0) rotate(1.2deg);
+  }
+}
+
+@keyframes floatDepthB {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) rotate(1deg);
+  }
+  50% {
+    transform: translate3d(-5px, -11px, 0) rotate(-1.2deg);
+  }
+}
+
+@keyframes floatDepthC {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, 12px, 0);
+  }
+}
+
+@keyframes bellPulse {
+  0%,
+  80%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  85% {
+    transform: rotate(-6deg) scale(1.04);
+  }
+  90% {
+    transform: rotate(6deg) scale(1.04);
+  }
+  95% {
+    transform: rotate(-3deg) scale(1.02);
+  }
+}
+
+@keyframes beamSweep {
+  0% {
+    transform: translateX(-100%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+  }
+}
+
+.animate-receipt-print {
+  animation: receiptPrint 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-float-a {
+  animation: floatDepthA 5.4s ease-in-out infinite;
+}
+
+.animate-float-b {
+  animation: floatDepthB 6.2s ease-in-out infinite;
+}
+
+.animate-float-c {
+  animation: floatDepthC 4.8s ease-in-out infinite;
+}
+
+.animate-bell-pulse {
+  animation: bellPulse 4.2s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.glass-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  animation: beamSweep 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Editorial Photography & Architectural Motion */
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.055) translate3d(-0.8%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes slideProgressFill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes enterFromLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-44px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes enterFromRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(44px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroSlideUpIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroSlideUpOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -100%, 0);
+  }
+}
+
+@keyframes floatGentle {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSlow 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-slide-progress {
+  transform-origin: left center;
+  animation: slideProgressFill 3s linear forwards;
+}
+
+.animate-enter-left {
+  animation: enterFromLeft 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-enter-left-1 {
+  animation: enterFromLeft 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+}
+
+.animate-enter-left-2 {
+  animation: enterFromLeft 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+
+.animate-enter-left-3 {
+  animation: enterFromLeft 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+}
+
+.animate-enter-right {
+  animation: enterFromRight 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+
+.animate-hero-slide-in {
+  animation: heroSlideUpIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-hero-slide-out {
+  animation: heroSlideUpOut 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float-gentle {
+  animation: floatGentle 5.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns,
+  .animate-float-gentle,
+  .animate-float-slow,
+  .animate-float-delayed,
+  .animate-float-a,
+  .animate-float-b,
+  .animate-float-c,
+  .animate-marquee,
+  .animate-enter-left,
+  .animate-enter-left-1,
+  .animate-enter-left-2,
+  .animate-enter-left-3,
+  .animate-enter-right,
+  .animate-hero-slide-in,
+  .animate-hero-slide-out,
+  .btn-shimmer::after,
+  .glass-sheen::before {
+    animation: none !important;
+  }
 }

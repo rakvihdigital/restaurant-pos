@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { usePos } from "@/context/PosContext";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PlanGate } from "@/components/auth/PlanGate";
 
 export default function OwnerInventoryPage() {
   const { inventory, wastage, adjustInventory, addWastage } = usePos();
@@ -16,6 +17,7 @@ export default function OwnerInventoryPage() {
   });
 
   return (
+    <PlanGate module="inventory">
     <div className="space-y-6">
       <PageHeader
         title="Inventory, Recipes & Wastage"
@@ -127,5 +129,6 @@ export default function OwnerInventoryPage() {
         </div>
       </div>
     </div>
+    </PlanGate>
   );
 }

@@ -20,12 +20,12 @@ export function AppTopbar({ title, subtitle = "", badge, dark = false, rightSlot
           : "bg-white/95 border-gray-200/80 text-ink-950"
       }`}
     >
-      <div className="max-w-[1600px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <BrandLogo variant={dark ? "dark" : "light"} size="sm" title={title} subtitle={subtitle} />
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <BrandLogo variant={dark ? "dark" : "light"} size="sm" title={title} subtitle={subtitle} truncate />
           {badge && (
             <span
-              className={`hidden sm:inline-flex px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider shrink-0 ${
+              className={`hidden md:inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider shrink-0 ${
                 dark
                   ? "bg-white/10 text-gray-200"
                   : "bg-brand-50 text-brand-700 border border-brand-200/60"

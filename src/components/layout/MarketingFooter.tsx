@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Award,
   Globe,
+  Sparkles,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
@@ -29,32 +30,39 @@ export function MarketingFooter() {
     <footer
       style={{
         background:
-          "linear-gradient(180deg, #F3FBE8 0%, #EEF7E6 60%, #E7F4DF 100%)",
+          "linear-gradient(180deg, #092416 0%, #071B11 58%, #05130C 100%)",
       }}
-      className="text-slate-700 border-t border-[#DCECC9]"
+      className="relative overflow-hidden text-emerald-100/80 border-t border-emerald-400/20"
     >
-      {/* Top CTA Strip */}
-      <div className="border-b border-[#DCECC9]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+      {/* Subtle Ambient Emerald Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[680px] h-[260px] rounded-full bg-[#2E9240]/20 blur-3xl"
+      />
+
+      {/* Top Luxury CTA Strip */}
+      <div className="relative border-b border-emerald-300/15">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-widest text-[#2E9240] mb-1">
-              Ready to grow your restaurant?
+            <p className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.16em] text-[#7CE88F] mb-2">
+              <Sparkles className="w-3.5 h-3.5 text-[#F5B025]" />
+              Ready to elevate your restaurant?
             </p>
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-ink-950 tracking-tight">
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
               Run billing, kitchen, inventory &amp; online orders from one POS.
             </h3>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/contact"
-              className="btn-shimmer inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-[#38AA4C] to-[#268B3C] hover:from-[#2F9A42] hover:to-[#1F7732] text-white font-bold text-sm shadow-brand transition"
+              className="btn-shimmer inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-[#7CE88F] via-[#5CD975] to-[#43C45B] hover:brightness-105 text-[#072013] font-extrabold text-sm shadow-[0_12px_30px_-8px_rgba(92,217,117,0.5)] transition"
             >
               <span>Schedule Free Demo</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/pricing"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-[#F7FCF0] text-[#1F6F31] font-bold text-sm border border-[#CFE4BE] shadow-soft transition"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/[0.07] hover:bg-white/[0.14] text-white font-bold text-sm border border-emerald-300/25 transition"
             >
               View Plans
             </Link>
@@ -63,27 +71,27 @@ export function MarketingFooter() {
       </div>
 
       {/* Main Footer Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
         {/* Brand Column */}
         <div className="lg:col-span-4 space-y-5">
           <Link href="/" className="inline-block">
-            <BrandLogo variant="light" size="lg" subtitle="Restaurant POS Platform" />
+            <BrandLogo variant="dark" size="lg" subtitle="Restaurant POS Platform" />
           </Link>
-          <p className="text-sm text-slate-600 leading-relaxed">
+          <p className="text-sm text-emerald-100/75 leading-relaxed">
             India&apos;s cloud &amp; offline-first restaurant operating system. Powering fine-dine restaurants, QSRs, cafes, cloud kitchens, and multi-city chains with fast GST billing and real-time kitchen control.
           </p>
 
           <div className="space-y-2.5 text-sm">
-            <div className="flex items-center gap-2.5 text-ink-900 font-medium">
-              <Phone className="w-4 h-4 text-[#2E9240] shrink-0" />
+            <div className="flex items-center gap-2.5 text-white font-medium">
+              <Phone className="w-4 h-4 text-[#6CE082] shrink-0" />
               <span>+91 1800-212-8900 (24×7 Sales &amp; Onboarding)</span>
             </div>
-            <div className="flex items-center gap-2.5 text-ink-900 font-medium">
-              <Mail className="w-4 h-4 text-[#2E9240] shrink-0" />
+            <div className="flex items-center gap-2.5 text-white font-medium">
+              <Mail className="w-4 h-4 text-[#6CE082] shrink-0" />
               <span>hello@dinepulse.in · sales@dinepulse.in</span>
             </div>
-            <div className="flex items-start gap-2.5 text-slate-600">
-              <MapPin className="w-4 h-4 text-[#2E9240] shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2.5 text-emerald-100/70">
+              <MapPin className="w-4 h-4 text-[#6CE082] shrink-0 mt-0.5" />
               <span>
                 HQ: 100 Feet Road, Indiranagar, Bengaluru 560038
                 <br />
@@ -93,80 +101,80 @@ export function MarketingFooter() {
           </div>
 
           <div className="flex flex-wrap gap-2 pt-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#D7E8C7] text-[11px] font-bold text-[#1E6B31]">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#2E9240]" /> GST Ready
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-emerald-300/20 text-[11px] font-bold text-emerald-100">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#6CE082]" /> GST Ready
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#D7E8C7] text-[11px] font-bold text-amber-700">
-              <Award className="w-3.5 h-3.5 text-amber-500" /> ISO 27001
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-amber-300/25 text-[11px] font-bold text-amber-200">
+              <Award className="w-3.5 h-3.5 text-[#F5B025]" /> ISO 27001
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#D7E8C7] text-[11px] font-bold text-teal-700">
-              <Globe className="w-3.5 h-3.5 text-teal-600" /> 99.95% Uptime
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-emerald-300/20 text-[11px] font-bold text-emerald-100">
+              <Globe className="w-3.5 h-3.5 text-[#6CE082]" /> 99.95% Uptime
             </span>
           </div>
         </div>
 
         {/* Product */}
         <div className="lg:col-span-2">
-          <h4 className="text-xs font-extrabold uppercase tracking-wider text-ink-950 mb-4">Product</h4>
-          <ul className="space-y-2.5 text-sm font-medium text-slate-600">
-            <li><Link href="/features" className="hover:text-[#2E9240] transition">POS Billing</Link></li>
-            <li><Link href="/features" className="hover:text-[#2E9240] transition">Inventory &amp; Recipes</Link></li>
-            <li><Link href="/features" className="hover:text-[#2E9240] transition">Online Order Sync</Link></li>
-            <li><Link href="/features" className="hover:text-[#2E9240] transition">Kitchen Display (KDS)</Link></li>
-            <li><Link href="/features" className="hover:text-[#2E9240] transition">Captain &amp; QR Ordering</Link></li>
-            <li><Link href="/pricing" className="hover:text-[#2E9240] transition">Plans &amp; Pricing</Link></li>
+          <h4 className="text-xs font-extrabold uppercase tracking-wider text-white mb-4">Product</h4>
+          <ul className="space-y-2.5 text-sm font-medium text-emerald-100/75">
+            <li><Link href="/features" className="hover:text-[#7CE88F] transition">POS Billing</Link></li>
+            <li><Link href="/features" className="hover:text-[#7CE88F] transition">Inventory &amp; Recipes</Link></li>
+            <li><Link href="/features" className="hover:text-[#7CE88F] transition">Online Order Sync</Link></li>
+            <li><Link href="/features" className="hover:text-[#7CE88F] transition">Kitchen Display (KDS)</Link></li>
+            <li><Link href="/features" className="hover:text-[#7CE88F] transition">Captain &amp; QR Ordering</Link></li>
+            <li><Link href="/pricing" className="hover:text-[#7CE88F] transition">Plans &amp; Pricing</Link></li>
           </ul>
         </div>
 
         {/* Outlet Types */}
         <div className="lg:col-span-2">
-          <h4 className="text-xs font-extrabold uppercase tracking-wider text-ink-950 mb-4">Outlet Types</h4>
-          <ul className="space-y-2.5 text-sm font-medium text-slate-600">
-            <li><Link href="/outlets" className="hover:text-[#2E9240] transition">Fine Dine</Link></li>
-            <li><Link href="/outlets" className="hover:text-[#2E9240] transition">QSR &amp; Fast Food</Link></li>
-            <li><Link href="/outlets" className="hover:text-[#2E9240] transition">Cafes &amp; Bakeries</Link></li>
-            <li><Link href="/outlets" className="hover:text-[#2E9240] transition">Cloud Kitchens</Link></li>
-            <li><Link href="/outlets" className="hover:text-[#2E9240] transition">Food Courts</Link></li>
-            <li><Link href="/outlets" className="hover:text-[#2E9240] transition">Multi-Outlet Chains</Link></li>
+          <h4 className="text-xs font-extrabold uppercase tracking-wider text-white mb-4">Outlet Types</h4>
+          <ul className="space-y-2.5 text-sm font-medium text-emerald-100/75">
+            <li><Link href="/outlets" className="hover:text-[#7CE88F] transition">Fine Dine</Link></li>
+            <li><Link href="/outlets" className="hover:text-[#7CE88F] transition">QSR &amp; Fast Food</Link></li>
+            <li><Link href="/outlets" className="hover:text-[#7CE88F] transition">Cafes &amp; Bakeries</Link></li>
+            <li><Link href="/outlets" className="hover:text-[#7CE88F] transition">Cloud Kitchens</Link></li>
+            <li><Link href="/outlets" className="hover:text-[#7CE88F] transition">Food Courts</Link></li>
+            <li><Link href="/outlets" className="hover:text-[#7CE88F] transition">Multi-Outlet Chains</Link></li>
           </ul>
         </div>
 
         {/* Company */}
         <div className="lg:col-span-2">
-          <h4 className="text-xs font-extrabold uppercase tracking-wider text-ink-950 mb-4">Company</h4>
-          <ul className="space-y-2.5 text-sm font-medium text-slate-600">
-            <li><Link href="/" className="hover:text-[#2E9240] transition">Home</Link></li>
-            <li><Link href="/contact" className="hover:text-[#2E9240] transition">Book a Demo</Link></li>
-            <li><Link href="/#blog" className="hover:text-[#2E9240] transition">Blog &amp; Playbooks</Link></li>
-            <li><Link href="/integrations" className="hover:text-[#2E9240] transition">Integrations</Link></li>
-            <li><Link href="/login" className="hover:text-[#2E9240] transition">Partner Login</Link></li>
+          <h4 className="text-xs font-extrabold uppercase tracking-wider text-white mb-4">Company</h4>
+          <ul className="space-y-2.5 text-sm font-medium text-emerald-100/75">
+            <li><Link href="/" className="hover:text-[#7CE88F] transition">Home</Link></li>
+            <li><Link href="/contact" className="hover:text-[#7CE88F] transition">Book a Demo</Link></li>
+            <li><Link href="/#blog" className="hover:text-[#7CE88F] transition">Blog &amp; Playbooks</Link></li>
+            <li><Link href="/integrations" className="hover:text-[#7CE88F] transition">Integrations</Link></li>
+            <li><Link href="/login" className="hover:text-[#7CE88F] transition">Partner Login</Link></li>
           </ul>
         </div>
 
         {/* Newsletter */}
         <div className="lg:col-span-2">
-          <h4 className="text-xs font-extrabold uppercase tracking-wider text-ink-950 mb-4">Restaurateur Digest</h4>
-          <p className="text-xs text-slate-600 leading-relaxed mb-3">
+          <h4 className="text-xs font-extrabold uppercase tracking-wider text-white mb-4">Restaurateur Digest</h4>
+          <p className="text-xs text-emerald-100/70 leading-relaxed mb-3">
             Weekly playbooks on food-cost control, Swiggy/Zomato margins, and GST updates.
           </p>
           {subscribed ? (
-            <div className="p-3 rounded-xl bg-white border border-[#C8EA9E] text-[#1F6F31] text-xs font-bold flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#2E9240]" />
+            <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-[#7CE88F] text-xs font-bold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>Subscribed! Welcome aboard.</span>
             </div>
           ) : (
-            <form onSubmit={handleSubscribe} className="space-y-2">
+            <form onSubmit={handleSubscribe} className="space-y-2.5">
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="owner@restaurant.in"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#CFE4BE] text-sm text-ink-950 placeholder:text-slate-400 focus:outline-none focus:border-[#2E9240]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.07] border border-emerald-300/20 text-sm text-white placeholder:text-emerald-200/45 focus:outline-none focus:border-[#6CE082]"
               />
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#38AA4C] to-[#268B3C] hover:from-[#2F9A42] hover:to-[#1F7732] text-white text-xs font-bold transition shadow-brand"
+                className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#38AA4C] to-[#268B3C] hover:brightness-110 text-white text-xs font-extrabold transition shadow-brand"
               >
                 Subscribe Free
               </button>
@@ -176,14 +184,14 @@ export function MarketingFooter() {
       </div>
 
       {/* Bottom Legal Bar */}
-      <div className="border-t border-[#DCECC9]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div className="relative border-t border-emerald-300/15">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-emerald-200/55">
           <p>© {new Date().getFullYear()} DinePulse Technologies Pvt. Ltd. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-5">
-            <Link href="/contact" className="hover:text-[#2E9240] transition">Privacy Policy</Link>
-            <Link href="/contact" className="hover:text-[#2E9240] transition">Terms of Service</Link>
-            <Link href="/contact" className="hover:text-[#2E9240] transition">Refund Policy</Link>
-            <Link href="/contact" className="hover:text-[#2E9240] transition">Security &amp; SLA</Link>
+            <Link href="/contact" className="hover:text-[#7CE88F] transition">Privacy Policy</Link>
+            <Link href="/contact" className="hover:text-[#7CE88F] transition">Terms of Service</Link>
+            <Link href="/contact" className="hover:text-[#7CE88F] transition">Refund Policy</Link>
+            <Link href="/contact" className="hover:text-[#7CE88F] transition">Security &amp; SLA</Link>
           </div>
         </div>
       </div>

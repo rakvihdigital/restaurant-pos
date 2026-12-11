@@ -71,10 +71,18 @@ const KB_ARTICLES = [
   },
 ];
 
-const VIDEO_GUIDES = [
-  { id: "v1", title: "3-Click GST Billing & Split Bills in POS", duration: "03:45", views: "14.2K views", thumb: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=600&q=80" },
-  { id: "v2", title: "Kitchen Display System (KDS) & Token TV Setup", duration: "04:20", views: "9.8K views", thumb: "https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=600&q=80" },
-  { id: "v3", title: "Swiggy & Zomato Menu Sync + Rider OTP Flow", duration: "05:12", views: "18.5K views", thumb: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80" },
+import { SoftwareVisual, SoftwareVisualVariant } from "@/components/marketing/SoftwareVisuals";
+
+const VIDEO_GUIDES: {
+  id: string;
+  title: string;
+  duration: string;
+  views: string;
+  visual: SoftwareVisualVariant;
+}[] = [
+  { id: "v1", title: "3-Click GST Billing & Split Bills in POS", duration: "03:45", views: "14.2K views", visual: "pos-billing" },
+  { id: "v2", title: "Kitchen Display System (KDS) & Token TV Setup", duration: "04:20", views: "9.8K views", visual: "cloud-kds" },
+  { id: "v3", title: "Swiggy & Zomato Menu Sync + Rider OTP Flow", duration: "05:12", views: "18.5K views", visual: "offline-sync" },
 ];
 
 export default function SupportCenterPage() {
@@ -196,14 +204,16 @@ export default function SupportCenterPage() {
                 onClick={() => setActiveVideo(v)}
                 className="cursor-pointer bg-white rounded-2xl overflow-hidden border border-gray-200/80 shadow-soft hover:shadow-elevated transition group"
               >
-                <div className="relative h-40">
-                  <img src={v.thumb} alt={v.title} className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-ink-950/40 flex items-center justify-center group-hover:bg-ink-950/30 transition">
-                    <div className="w-12 h-12 rounded-full bg-brand-600 text-white flex items-center justify-center shadow-brand">
+                <div className="relative h-48 overflow-hidden bg-[#F5FBE9]">
+                  <div className="pointer-events-none scale-[0.72] origin-top-left w-[139%] h-[139%]">
+                    <SoftwareVisual variant={v.visual} />
+                  </div>
+                  <div className="absolute inset-0 bg-[#16212E]/15 flex items-center justify-center group-hover:bg-[#16212E]/5 transition">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-[#2E9240] to-[#43B856] text-white flex items-center justify-center shadow-brand group-hover:scale-105 transition">
                       <PlayCircle className="w-6 h-6" />
                     </div>
                   </div>
-                  <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-ink-950/80 text-white text-[11px] font-bold">
+                  <span className="absolute bottom-2 right-2 px-2.5 py-0.5 rounded-full bg-white/95 border border-[#DCEAD0] text-[#16212E] text-[11px] font-extrabold shadow-sm">
                     {v.duration}
                   </span>
                 </div>
@@ -419,26 +429,24 @@ export default function SupportCenterPage() {
       {/* Video Preview Modal */}
       {activeVideo && (
         <div className="fixed inset-0 z-50 bg-ink-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-ink-950 text-white rounded-3xl max-w-xl w-full overflow-hidden shadow-elevated border border-white/10">
-            <div className="relative h-64">
-              <img src={activeVideo.thumb} alt={activeVideo.title} className="w-full h-full object-cover opacity-60" />
-              <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
-                <PlayCircle className="w-14 h-14 text-brand-500 mb-2" />
-                <p className="text-lg font-extrabold">{activeVideo.title}</p>
-                <p className="text-xs text-gray-300 mt-1">Interactive Training Walkthrough ({activeVideo.duration})</p>
-              </div>
+          <div className="bg-white text-[#16212E] rounded-3xl max-w-xl w-full overflow-hidden shadow-elevated border border-[#DCECC9]">
+            <div className="relative p-4 bg-[#F5FBE9]">
+              <SoftwareVisual variant={activeVideo.visual} />
               <button
                 onClick={() => setActiveVideo(null)}
-                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/15 flex items-center justify-center"
+                className="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/95 border border-[#DCEAD0] text-[#16212E] flex items-center justify-center shadow"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-5 flex items-center justify-between">
-              <span className="text-xs text-gray-400">Chapters: Setup · Live Demo · Best Practices</span>
+            <div className="p-5 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-extrabold text-[#16212E]">{activeVideo.title}</p>
+                <span className="text-xs text-slate-500">Walkthrough · {activeVideo.duration} · Setup &amp; Live Demo</span>
+              </div>
               <button
                 onClick={() => setActiveVideo(null)}
-                className="px-4 py-2 rounded-xl bg-brand-600 text-xs font-bold"
+                className="px-5 py-2 rounded-full bg-gradient-to-r from-[#2E9240] to-[#43B856] text-white text-xs font-extrabold shadow-brand"
               >
                 Close Player
               </button>

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { usePos } from "@/context/PosContext";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PlanGate } from "@/components/auth/PlanGate";
 
 export default function OwnerCouponsPage() {
   const { coupons, toggleCoupon, addCoupon } = usePos();
@@ -29,6 +30,7 @@ export default function OwnerCouponsPage() {
   };
 
   return (
+    <PlanGate module="coupons">
     <div className="space-y-6">
       <PageHeader
         title="Discounts & Coupons"
@@ -99,5 +101,6 @@ export default function OwnerCouponsPage() {
         </div>
       </div>
     </div>
+    </PlanGate>
   );
 }

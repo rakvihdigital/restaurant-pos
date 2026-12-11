@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { AppTopbar } from "@/components/layout/AppTopbar";
 import { StaffPinGate, StaffShiftBadge } from "@/components/auth/StaffPinGate";
+import { PlanGate } from "@/components/auth/PlanGate";
 import { Modal } from "@/components/ui/Modal";
 import { usePos } from "@/context/PosContext";
 import { DiningTable, MenuItem, OrderItem, PaymentMode, StaffMember } from "@/types/pos";
@@ -30,15 +31,17 @@ const QUICK_NOTES = ["Less Spicy", "No Onion/Garlic", "Jain", "Extra Crispy", "S
 
 export default function CaptainAppPage() {
   return (
-    <StaffPinGate
-      portalKey="captain"
-      portalTitle="Captain Waiter App"
-      allowedRoles={["Captain", "Store Manager", "Owner"]}
-    >
-      {(activeStaff, lockTerminal) => (
-        <CaptainWorkspace activeStaff={activeStaff} lockTerminal={lockTerminal} />
-      )}
-    </StaffPinGate>
+    <PlanGate module="captain">
+      <StaffPinGate
+        portalKey="captain"
+        portalTitle="Captain Waiter App"
+        allowedRoles={["Captain", "Store Manager", "Owner"]}
+      >
+        {(activeStaff, lockTerminal) => (
+          <CaptainWorkspace activeStaff={activeStaff} lockTerminal={lockTerminal} />
+        )}
+      </StaffPinGate>
+    </PlanGate>
   );
 }
 

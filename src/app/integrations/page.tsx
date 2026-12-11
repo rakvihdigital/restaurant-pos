@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { MarketingHeader } from "@/components/layout/MarketingHeader";
 import { MarketingFooter } from "@/components/layout/MarketingFooter";
+import { ScrollProgressBar, ScrollReveal } from "@/components/marketing/ScrollMotion";
 
 type Category = "All" | "Aggregators" | "Payments" | "Accounting" | "Delivery" | "Marketing" | "Hardware";
 
@@ -144,26 +145,30 @@ export default function IntegrationsPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#F8FCF5] text-[#16212E] flex flex-col">
+    <div className="min-h-screen bg-[#F8FCF5] text-[#16212E] flex flex-col overflow-x-clip">
+      <ScrollProgressBar />
       <MarketingHeader />
 
-      {/* Hero */}
+      {/* Signature Deep-Emerald Hero */}
       <section
         style={{
-          background: "linear-gradient(135deg, #EDF9DE 0%, #F7FDF1 55%, #E8F6E8 100%)",
+          background:
+            "radial-gradient(circle at 80% 25%, rgba(57,169,75,0.22) 0%, transparent 45%), linear-gradient(135deg, #071D12 0%, #0E3320 52%, #13442A 100%)",
         }}
-        className="border-b border-[#DFEDD4] py-14 sm:py-20"
+        className="border-b border-emerald-400/20 py-16 sm:py-22 text-white relative overflow-hidden"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border border-[#D4EBC8] text-xs font-extrabold text-[#1E873C]">
-            <Sparkles className="w-3.5 h-3.5 text-[#F5B025]" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/[0.08] border border-emerald-300/25 text-xs font-extrabold text-[#8CF29E]">
+            <Sparkles className="w-3.5 h-3.5 text-[#F8C146]" />
             200+ Native Ecosystem Connectors
           </span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#16212E]">
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
             Connect your entire{" "}
-            <span className="text-[#2E9240]">restaurant stack.</span>
+            <span className="bg-gradient-to-r from-[#8CF29E] to-[#C8F59E] bg-clip-text text-transparent">
+              restaurant stack.
+            </span>
           </h1>
-          <p className="text-sm sm:text-base text-[#546B5D] max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base text-emerald-100/80 max-w-2xl mx-auto">
             Sync Swiggy, Zomato, ONDC, UPI payments, Tally accounting, WhatsApp bills, and thermal kitchen printers — all managed from one dashboard.
           </p>
         </div>
@@ -201,40 +206,39 @@ export default function IntegrationsPage() {
 
         {/* Integrations Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map((item) => {
+          {filtered.map((item, idx) => {
             const Icon = item.icon;
             return (
-              <div
-                key={item.name}
-                className="bg-white rounded-3xl border border-[#E6F1E0] shadow-soft hover:shadow-elevated hover:-translate-y-0.5 transition p-6 flex flex-col justify-between gap-4"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className={`w-12 h-12 rounded-2xl ${item.iconBg} ${item.iconColor} flex items-center justify-center`}>
-                      <Icon className="w-6 h-6" />
+              <ScrollReveal key={item.name} delay={idx * 50}>
+                <div className="h-full bg-white rounded-3xl border border-[#E6F1E0] shadow-soft hover:shadow-elevated hover:-translate-y-1 transition-all duration-200 p-6 flex flex-col justify-between gap-4">
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className={`w-12 h-12 rounded-2xl ${item.iconBg} ${item.iconColor} flex items-center justify-center`}>
+                        <Icon className="w-6 h-6" />
+                      </div>
+                      <span className="px-2.5 py-1 rounded-full bg-[#ECF9E6] text-[#1E873C] text-[10px] font-extrabold uppercase">
+                        {item.badge}
+                      </span>
                     </div>
-                    <span className="px-2.5 py-1 rounded-full bg-[#ECF9E6] text-[#1E873C] text-[10px] font-extrabold uppercase">
-                      {item.badge}
-                    </span>
+                    <div>
+                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#7C8E84]">
+                        {item.category}
+                      </p>
+                      <h2 className="text-lg font-extrabold text-[#16212E] mt-0.5">{item.name}</h2>
+                      <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">{item.description}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#7C8E84]">
-                      {item.category}
-                    </p>
-                    <h2 className="text-lg font-extrabold text-[#16212E] mt-0.5">{item.name}</h2>
-                    <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">{item.description}</p>
-                  </div>
-                </div>
 
-                <div className="pt-3 border-t border-[#EFF6EA] flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-1 font-extrabold text-[#1E873C]">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Ready to Activate
-                  </span>
-                  <Link href="/contact" className="font-extrabold text-[#2E9240] hover:underline">
-                    Connect →
-                  </Link>
+                  <div className="pt-3 border-t border-[#EFF6EA] flex items-center justify-between text-xs">
+                    <span className="inline-flex items-center gap-1 font-extrabold text-[#1E873C]">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Ready to Activate
+                    </span>
+                    <Link href="/contact" className="font-extrabold text-[#2E9240] hover:underline">
+                      Connect →
+                    </Link>
+                  </div>
                 </div>
-              </div>
+              </ScrollReveal>
             );
           })}
         </div>

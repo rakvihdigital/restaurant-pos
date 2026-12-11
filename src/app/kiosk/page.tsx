@@ -14,22 +14,25 @@ import {
 } from "lucide-react";
 import { AppTopbar } from "@/components/layout/AppTopbar";
 import { DevicePairingGate, PairedOutletBadge } from "@/components/auth/DevicePairingGate";
+import { PlanGate } from "@/components/auth/PlanGate";
 import { Modal } from "@/components/ui/Modal";
 import { usePos } from "@/context/PosContext";
 import { BrandOutlet, MenuItem, Order, OrderItem, OrderType } from "@/types/pos";
 
 export default function SelfOrderKioskPage() {
   return (
-    <DevicePairingGate
-      deviceKey="kiosk"
-      deviceLabel="Self-Order Touch Kiosk"
-      deviceSubtitle="Pair this kiosk tablet once to a restaurant outlet. Guests order freely with zero login; exiting kiosk mode requires a Manager PIN."
-      requireManagerPinOnExit
-    >
-      {(pairedOutlet, requestUnpair) => (
-        <KioskWorkspace pairedOutlet={pairedOutlet} requestUnpair={requestUnpair} />
-      )}
-    </DevicePairingGate>
+    <PlanGate module="kiosk">
+      <DevicePairingGate
+        deviceKey="kiosk"
+        deviceLabel="Self-Order Touch Kiosk"
+        deviceSubtitle="Pair this kiosk tablet once to a restaurant outlet. Guests order freely with zero login; exiting kiosk mode requires a Manager PIN."
+        requireManagerPinOnExit
+      >
+        {(pairedOutlet, requestUnpair) => (
+          <KioskWorkspace pairedOutlet={pairedOutlet} requestUnpair={requestUnpair} />
+        )}
+      </DevicePairingGate>
+    </PlanGate>
   );
 }
 

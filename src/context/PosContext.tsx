@@ -19,7 +19,9 @@ import {
   OwnerAlert,
   PaymentMode,
   StaffMember,
+  StorefrontAccount,
   SupportTicket,
+  TableReservation,
   WastageLog,
 } from "@/types/pos";
 import {
@@ -43,14 +45,18 @@ import { supabaseQueries } from "@/lib/supabase/queries";
 
 const STORAGE_KEY = "dinepulse_pos_state_v2";
 const ACTIVE_BRAND_KEY = "dinepulse_active_brand_v1";
+const STOREFRONT_CUSTOMER_KEY = "dinepulse_storefront_customer_v1";
 
 interface CreateOrderPayload {
   type: OrderType;
   channel: OrderChannel;
+  outletId?: string;
+  outletSlug?: string;
   tableId?: string;
   tableNumber?: string;
   customerName?: string;
   customerPhone?: string;
+  customerEmail?: string;
   deliveryAddress?: string;
   items: OrderItem[];
   discountAmount?: number;
@@ -87,6 +93,33 @@ interface PosContextType {
   tickets: SupportTicket[];
   auditLogs: AuditLog[];
   ownerAlerts: OwnerAlert[];
+  storefrontAccounts: StorefrontAccount[];
+  currentStorefrontCustomer: StorefrontAccount | null;
+  reservations: TableReservation[];
+
+  // Storefront Customer Auth & Reservations
+  registerStorefrontCustomer: (payload: {
+    name: string;
+    phone: string;
+    email: string;
+    password: string;
+    address: string;
+    outletSlug?: string;
+    outletId?: string;
+  }) => { ok: true; account: StorefrontAccount } | { ok: false; error: string };
+  loginStorefrontCustomer: (
+    identifier: string,
+    password: string
+  ) => { ok: true; account: StorefrontAccount } | { ok: false; error: string };
+  logoutStorefrontCustomer: () => void;
+  updateStorefrontAddress: (address: string) => void;
+  createReservation: (
+    payload: Omit<TableReservation, "id" | "status" | "createdAt">
+  ) => TableReservation;
+  updateReservationStatus: (
+    reservationId: string,
+    status: TableReservation["status"]
+  ) => void;
 
   // Operations
   createOrder: (payload: CreateOrderPayload) => Order;
@@ -102,7 +135,15 @@ interface PosContextType {
   clearWaiterCall: (tableId: string) => void;
   mergeTables: (sourceTableId: string, targetTableId: string) => boolean;
   simulateAggregatorOrder: (platform: "Swiggy" | "Zomato") => Order;
-  upsertCustomer: (data: { name: string; phone: string; email?: string; orderTotal?: number }) => CustomerRecord;
+  upsertCustomer: (data: {
+    name: string;
+    phone: string;
+    email?: string;
+    orderTotal?: number;
+    outletId?: string;
+    outletSlug?: string;
+    source?: "POS" | "QR" | "Storefront";
+  }) => CustomerRecord;
 
   // Owner Back Office
   toggleMenuItemAvailability: (itemId: string) => void;
@@ -117,7 +158,7 @@ interface PosContextType {
   toggleStaff: (staffId: string) => void;
 
   // Super Admin & Support
-  addBrandOutlet: (outlet: Omit<BrandOutlet, "id" | "onboardingSteps">) => void;
+  addBrandOutlet: (outlet: Omit<BrandOutlet, "id" | "onboardingSteps">) => BrandOutlet;
   updateBrandOutletWebsite: (outletId: string, slug: string, customDomain: string) => void;
   updateBrandOutletTheme: (outletId: string, theme: BrandTheme) => void;
   toggleBrandOutletStatus: (outletId: string) => void;
@@ -149,8 +190,65 @@ interface PersistedState {
   tickets: SupportTicket[];
   auditLogs: AuditLog[];
   ownerAlerts: OwnerAlert[];
+  storefrontAccounts: StorefrontAccount[];
+  reservations: TableReservation[];
   nextToken: number;
 }
+
+const INITIAL_STOREFRONT_ACCOUNTS: StorefrontAccount[] = [
+  {
+    id: "sf-1",
+    name: "Ananya Sharma",
+    phone: "+91 98450 11223",
+    email: "ananya.s@gmail.com",
+    password: "demo123",
+    address: "42, 80 Feet Road, Koramangala 4th Block, Bengaluru",
+    outletSlug: "spice-route",
+    createdAt: "Seed Account",
+  },
+  {
+    id: "sf-2",
+    name: "Karthik Nair",
+    phone: "+91 99001 88776",
+    email: "karthik.nair@outlook.com",
+    password: "demo123",
+    address: "18, 12th Main Road, Indiranagar, Bengaluru",
+    outletSlug: "spice-route",
+    createdAt: "Seed Account",
+  },
+];
+
+const INITIAL_RESERVATIONS: TableReservation[] = [
+  {
+    id: "res-1",
+    outletId: "bo-1",
+    outletSlug: "spice-route",
+    guestName: "Meera Krishnan",
+    guestPhone: "+91 98450 66778",
+    guestEmail: "meera.k@gmail.com",
+    partySize: 4,
+    date: "Today",
+    timeSlot: "8:00 PM",
+    seatingPreference: "Rooftop Patio",
+    specialRequests: "Anniversary dinner — window table if available",
+    status: "confirmed",
+    createdAt: "25 mins ago",
+  },
+  {
+    id: "res-2",
+    outletId: "bo-1",
+    outletSlug: "spice-route",
+    guestName: "Siddharth Menon",
+    guestPhone: "+91 99002 44551",
+    partySize: 6,
+    date: "Today",
+    timeSlot: "8:30 PM",
+    seatingPreference: "AC Lounge",
+    specialRequests: "High chair needed for toddler",
+    status: "pending",
+    createdAt: "8 mins ago",
+  },
+];
 
 const DEFAULT_PERSISTED: PersistedState = {
   menuItems: [
@@ -162,23 +260,29 @@ const DEFAULT_PERSISTED: PersistedState = {
   inventory: INITIAL_INVENTORY,
   wastage: INITIAL_WASTAGE,
   staff: INITIAL_STAFF,
-  customers: INITIAL_CUSTOMERS,
+  customers: INITIAL_CUSTOMERS.map((c) => ({
+    ...c,
+    outletId: c.outletId || "bo-1",
+    outletSlug: c.outletSlug || "spice-route",
+    source: c.source || "POS",
+  })),
   coupons: INITIAL_COUPONS,
   brandOutlets: INITIAL_BRAND_OUTLETS.map((b) => {
     const appearance = BRAND_APPEARANCE_BY_SLUG[b.slug];
-    return appearance
-      ? {
-          ...b,
-          theme: b.theme || appearance.theme,
-          tagline: b.tagline || appearance.tagline,
-          heroImage: b.heroImage || appearance.heroImage,
-        }
-      : b;
+    return {
+      ...b,
+      workspaceKey: b.workspaceKey || appearance?.contactHandle || `${b.slug}-hq`,
+      theme: b.theme || appearance?.theme || "crimson",
+      tagline: b.tagline || appearance?.tagline,
+      heroImage: b.heroImage || appearance?.heroImage,
+    };
   }),
   demoLeads: INITIAL_DEMO_LEADS,
   tickets: INITIAL_TICKETS,
   auditLogs: INITIAL_AUDIT_LOGS,
   ownerAlerts: INITIAL_OWNER_ALERTS,
+  storefrontAccounts: INITIAL_STOREFRONT_ACCOUNTS,
+  reservations: INITIAL_RESERVATIONS,
   nextToken: 107,
 };
 
@@ -188,6 +292,7 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
   const [activeBrandId, setActiveBrandIdState] = useState("bo-1");
   const [offlineMode, setOfflineMode] = useState(false);
   const [state, setState] = useState<PersistedState>(DEFAULT_PERSISTED);
+  const [currentCustomerId, setCurrentCustomerId] = useState<string | null>(null);
 
   const setActiveBrandId = useCallback((id: string) => {
     setActiveBrandIdState(id);
@@ -216,6 +321,8 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
     try {
       const savedBrand = localStorage.getItem(ACTIVE_BRAND_KEY);
       if (savedBrand) setActiveBrandIdState(savedBrand);
+      const savedCustomerId = localStorage.getItem(STOREFRONT_CUSTOMER_KEY);
+      if (savedCustomerId) setCurrentCustomerId(savedCustomerId);
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<PersistedState>;
@@ -231,15 +338,32 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
             return {
               ...b,
               slug,
+              workspaceKey: b.workspaceKey || appearance?.contactHandle || `${slug}-hq`,
               theme: b.theme || appearance?.theme || "crimson",
               tagline: b.tagline || appearance?.tagline,
               heroImage: b.heroImage || appearance?.heroImage,
             };
           });
         }
+        if (parsed.customers) {
+          parsed.customers = parsed.customers.map((c) => ({
+            ...c,
+            outletId: c.outletId || "bo-1",
+            outletSlug: c.outletSlug || "spice-route",
+            source: c.source || "POS",
+          }));
+        }
         setState((prev) => ({
           ...prev,
           ...parsed,
+          storefrontAccounts:
+            parsed.storefrontAccounts && parsed.storefrontAccounts.length > 0
+              ? parsed.storefrontAccounts
+              : INITIAL_STOREFRONT_ACCOUNTS,
+          reservations:
+            parsed.reservations && parsed.reservations.length > 0
+              ? parsed.reservations
+              : INITIAL_RESERVATIONS,
         }));
       }
     } catch {
@@ -316,17 +440,25 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
                 ? "WEB"
                 : "DP-2026";
 
+      const resolvedOutletId = payload.outletId || currentBrandOutlet?.id || activeBrandId;
+      const resolvedOutletSlug =
+        payload.outletSlug ||
+        state.brandOutlets.find((b) => b.id === resolvedOutletId)?.slug ||
+        currentBrandOutlet?.slug;
+
       const newOrder: Order = {
         id: `ord-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
         orderNumber: `${prefix}-${tokenNumber}`,
         tokenNumber,
         type: payload.type,
         channel: payload.channel,
-        outletId: selectedOutletId,
+        outletId: resolvedOutletId,
+        outletSlug: resolvedOutletSlug,
         tableId: payload.tableId,
         tableNumber: payload.tableNumber,
         customerName: payload.customerName || "Walk-in Guest",
         customerPhone: payload.customerPhone,
+        customerEmail: payload.customerEmail,
         deliveryAddress: payload.deliveryAddress,
         items: payload.items,
         subtotal,
@@ -376,7 +508,7 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
           });
         }
 
-        // Auto-sync customer into central CRM whenever name or phone is provided
+        // Auto-sync customer into outlet-scoped CRM whenever name or phone is provided
         let updatedCustomers = prev.customers;
         const cleanName = (payload.customerName || "").trim();
         const cleanPhone = (payload.customerPhone || "").trim();
@@ -387,12 +519,18 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
 
         if (hasRealCustomer) {
           const existingIdx = prev.customers.findIndex((c) => {
+            const sameOutlet =
+              (c.outletId && c.outletId === resolvedOutletId) ||
+              (c.outletSlug && resolvedOutletSlug && c.outletSlug === resolvedOutletSlug);
+            if (!sameOutlet) return false;
             const cDigits = c.phone.replace(/\D/g, "").slice(-10);
             if (phoneDigits.length >= 8 && cDigits === phoneDigits) return true;
             if (!phoneDigits && cleanName && c.name.toLowerCase() === cleanName.toLowerCase()) return true;
             return false;
           });
           const earnedPts = Math.max(10, Math.round(total / 20));
+          const customerSource: CustomerRecord["source"] =
+            payload.channel === "Storefront" ? "Storefront" : payload.channel === "QR" ? "QR" : "POS";
 
           if (existingIdx >= 0) {
             updatedCustomers = prev.customers.map((c, idx) => {
@@ -404,6 +542,9 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
                 ...c,
                 name: cleanName || c.name,
                 phone: cleanPhone || c.phone,
+                email: payload.customerEmail || c.email,
+                outletId: c.outletId || resolvedOutletId,
+                outletSlug: c.outletSlug || resolvedOutletSlug,
                 visits: c.visits + 1,
                 totalSpent: nextSpent,
                 loyaltyPoints: c.loyaltyPoints + earnedPts,
@@ -416,9 +557,12 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
               total >= 15000 ? "Platinum" : total >= 6000 ? "Gold" : "Silver";
             const createdCustomer: CustomerRecord = {
               id: `cust-${Date.now()}`,
+              outletId: resolvedOutletId,
+              outletSlug: resolvedOutletSlug,
+              source: customerSource,
               name: cleanName || `Guest ${phoneDigits.slice(-4)}`,
               phone: cleanPhone || "—",
-              email: "",
+              email: payload.customerEmail || "",
               visits: 1,
               totalSpent: total,
               loyaltyPoints: earnedPts,
@@ -458,19 +602,32 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
 
       return newOrder;
     },
-    [selectedOutletId, offlineMode, state.nextToken]
+    [activeBrandId, currentBrandOutlet, offlineMode, selectedOutletId, state.brandOutlets, state.nextToken]
   );
 
   const upsertCustomer = useCallback(
-    (data: { name: string; phone: string; email?: string; orderTotal?: number }): CustomerRecord => {
+    (data: {
+      name: string;
+      phone: string;
+      email?: string;
+      orderTotal?: number;
+      outletId?: string;
+      outletSlug?: string;
+      source?: "POS" | "QR" | "Storefront";
+    }): CustomerRecord => {
       const cleanName = data.name.trim();
       const cleanPhone = data.phone.trim();
       const digits = cleanPhone.replace(/\D/g, "").slice(-10);
       const addedSpend = data.orderTotal || 0;
       const earnedPts = addedSpend > 0 ? Math.max(10, Math.round(addedSpend / 20)) : 0;
+      const resolvedOutletId = data.outletId || currentBrandOutlet?.id || activeBrandId;
+      const resolvedOutletSlug = data.outletSlug || currentBrandOutlet?.slug;
 
       let result: CustomerRecord = {
         id: `cust-${Date.now()}`,
+        outletId: resolvedOutletId,
+        outletSlug: resolvedOutletSlug,
+        source: data.source || "POS",
         name: cleanName,
         phone: cleanPhone,
         email: data.email || "",
@@ -482,9 +639,12 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
       };
 
       setState((prev) => {
-        const idx = prev.customers.findIndex(
-          (c) => digits.length >= 8 && c.phone.replace(/\D/g, "").slice(-10) === digits
-        );
+        const idx = prev.customers.findIndex((c) => {
+          const sameOutlet =
+            (c.outletId && c.outletId === resolvedOutletId) ||
+            (c.outletSlug && resolvedOutletSlug && c.outletSlug === resolvedOutletSlug);
+          return sameOutlet && digits.length >= 8 && c.phone.replace(/\D/g, "").slice(-10) === digits;
+        });
         if (idx >= 0) {
           const existing = prev.customers[idx];
           const nextSpent = existing.totalSpent + addedSpend;
@@ -934,25 +1094,29 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Super Admin & Support
-  const addBrandOutlet = useCallback((outlet: Omit<BrandOutlet, "id" | "onboardingSteps">) => {
+  const addBrandOutlet = useCallback((outlet: Omit<BrandOutlet, "id" | "onboardingSteps">): BrandOutlet => {
     const cleanSlug = (outlet.slug || outlet.brandName)
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
+    const newId = `bo-${Date.now()}`;
+    const resolvedSlug = cleanSlug || `outlet-${Date.now()}`;
+    const generatedKey =
+      outlet.workspaceKey?.trim() || `${resolvedSlug}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const created: BrandOutlet = {
+      ...outlet,
+      theme: outlet.theme || "crimson",
+      slug: resolvedSlug,
+      workspaceKey: generatedKey,
+      id: newId,
+      onboardingSteps: [
+        { label: "Menu & Variants Uploaded", done: false },
+        { label: "GST & Invoice Profile Verified", done: false },
+        { label: "ESC/POS Thermal Printers Tested", done: false },
+        { label: "Staff & Captain Training Done", done: false },
+      ],
+    };
     setState((prev) => {
-      const newId = `bo-${Date.now()}`;
-      const created: BrandOutlet = {
-        ...outlet,
-        theme: outlet.theme || "crimson",
-        slug: cleanSlug || `outlet-${Date.now()}`,
-        id: newId,
-        onboardingSteps: [
-          { label: "Menu & Variants Uploaded", done: false },
-          { label: "GST & Invoice Profile Verified", done: false },
-          { label: "ESC/POS Thermal Printers Tested", done: false },
-          { label: "Staff & Captain Training Done", done: false },
-        ],
-      };
       const starterItems: MenuItem[] = [
         {
           id: `item-${newId}-1`,
@@ -1002,6 +1166,7 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
         auditLogs: [log, ...prev.auditLogs],
       };
     });
+    return created;
   }, []);
 
   const updateBrandOutletWebsite = useCallback((outletId: string, slug: string, customDomain: string) => {
@@ -1174,9 +1339,230 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
 
   const resetDemoData = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(STOREFRONT_CUSTOMER_KEY);
+    setCurrentCustomerId(null);
     setState(DEFAULT_PERSISTED);
     setOfflineMode(false);
   }, []);
+
+  const currentStorefrontCustomer =
+    state.storefrontAccounts.find((a) => a.id === currentCustomerId) || null;
+
+  const registerStorefrontCustomer = useCallback(
+    (payload: {
+      name: string;
+      phone: string;
+      email: string;
+      password: string;
+      address: string;
+      outletSlug?: string;
+      outletId?: string;
+    }): { ok: true; account: StorefrontAccount } | { ok: false; error: string } => {
+      const cleanName = payload.name.trim();
+      const cleanPhone = payload.phone.trim();
+      const cleanEmail = payload.email.trim().toLowerCase();
+      const digits = cleanPhone.replace(/\D/g, "").slice(-10);
+
+      if (cleanName.length < 2) {
+        return { ok: false, error: "Please enter your full name." };
+      }
+      if (digits.length < 10) {
+        return { ok: false, error: "Please enter a valid 10-digit mobile number." };
+      }
+      if (payload.password.trim().length < 4) {
+        return { ok: false, error: "Password / PIN must be at least 4 characters." };
+      }
+
+      const duplicate = state.storefrontAccounts.find((a) => {
+        const aDigits = a.phone.replace(/\D/g, "").slice(-10);
+        if (digits && aDigits === digits) return true;
+        if (cleanEmail && a.email.toLowerCase() === cleanEmail) return true;
+        return false;
+      });
+      if (duplicate) {
+        return {
+          ok: false,
+          error: "An account with this mobile number or email already exists. Please sign in.",
+        };
+      }
+
+      const resolvedOutletSlug = payload.outletSlug || currentBrandOutlet?.slug || "spice-route";
+      const resolvedOutletId =
+        payload.outletId ||
+        state.brandOutlets.find((b) => b.slug === resolvedOutletSlug)?.id ||
+        currentBrandOutlet?.id ||
+        "bo-1";
+
+      const account: StorefrontAccount = {
+        id: `sf-${Date.now()}`,
+        name: cleanName,
+        phone: cleanPhone,
+        email: cleanEmail,
+        password: payload.password.trim(),
+        address: payload.address.trim(),
+        outletSlug: resolvedOutletSlug,
+        createdAt: "Just now",
+      };
+
+      setState((prev) => {
+        const existingCustIdx = prev.customers.findIndex((c) => {
+          const sameOutlet =
+            (c.outletId && c.outletId === resolvedOutletId) ||
+            (c.outletSlug && c.outletSlug === resolvedOutletSlug);
+          if (!sameOutlet) return false;
+          const cDigits = c.phone.replace(/\D/g, "").slice(-10);
+          return (digits && cDigits === digits) || (cleanEmail && c.email.toLowerCase() === cleanEmail);
+        });
+        let updatedCustomers = prev.customers;
+        if (existingCustIdx >= 0) {
+          updatedCustomers = prev.customers.map((c, idx) =>
+            idx === existingCustIdx
+              ? {
+                  ...c,
+                  name: cleanName,
+                  email: cleanEmail || c.email,
+                  outletId: c.outletId || resolvedOutletId,
+                  outletSlug: c.outletSlug || resolvedOutletSlug,
+                  source: c.source || "Storefront",
+                }
+              : c
+          );
+        } else {
+          const newCust: CustomerRecord = {
+            id: `cust-${Date.now()}`,
+            outletId: resolvedOutletId,
+            outletSlug: resolvedOutletSlug,
+            source: "Storefront",
+            name: cleanName,
+            phone: cleanPhone,
+            email: cleanEmail,
+            visits: 0,
+            totalSpent: 0,
+            loyaltyPoints: 50,
+            tier: "Silver",
+            lastVisit: "Registered online",
+          };
+          updatedCustomers = [newCust, ...prev.customers];
+        }
+
+        return {
+          ...prev,
+          storefrontAccounts: [account, ...prev.storefrontAccounts],
+          customers: updatedCustomers,
+        };
+      });
+
+      setCurrentCustomerId(account.id);
+      try {
+        localStorage.setItem(STOREFRONT_CUSTOMER_KEY, account.id);
+      } catch {
+        // ignore
+      }
+      return { ok: true, account };
+    },
+    [currentBrandOutlet, state.brandOutlets, state.storefrontAccounts]
+  );
+
+  const loginStorefrontCustomer = useCallback(
+    (
+      identifier: string,
+      password: string
+    ): { ok: true; account: StorefrontAccount } | { ok: false; error: string } => {
+      const idTrim = identifier.trim().toLowerCase();
+      const digits = idTrim.replace(/\D/g, "").slice(-10);
+      if (!idTrim) {
+        return { ok: false, error: "Enter your mobile number or email address." };
+      }
+
+      const found = state.storefrontAccounts.find((a) => {
+        const aDigits = a.phone.replace(/\D/g, "").slice(-10);
+        if (digits.length >= 10 && aDigits === digits) return true;
+        if (a.email && a.email.toLowerCase() === idTrim) return true;
+        return false;
+      });
+
+      if (!found) {
+        return {
+          ok: false,
+          error: "No account found with that mobile or email. Try creating a new account.",
+        };
+      }
+      if (found.password !== password.trim()) {
+        return { ok: false, error: "Incorrect password. Please try again." };
+      }
+
+      setCurrentCustomerId(found.id);
+      try {
+        localStorage.setItem(STOREFRONT_CUSTOMER_KEY, found.id);
+      } catch {
+        // ignore
+      }
+      return { ok: true, account: found };
+    },
+    [state.storefrontAccounts]
+  );
+
+  const logoutStorefrontCustomer = useCallback(() => {
+    setCurrentCustomerId(null);
+    try {
+      localStorage.removeItem(STOREFRONT_CUSTOMER_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const updateStorefrontAddress = useCallback(
+    (address: string) => {
+      if (!currentCustomerId) return;
+      setState((prev) => ({
+        ...prev,
+        storefrontAccounts: prev.storefrontAccounts.map((a) =>
+          a.id === currentCustomerId ? { ...a, address } : a
+        ),
+      }));
+    },
+    [currentCustomerId]
+  );
+
+  const createReservation = useCallback(
+    (payload: Omit<TableReservation, "id" | "status" | "createdAt">): TableReservation => {
+      const created: TableReservation = {
+        ...payload,
+        id: `RES-${Date.now().toString(36).toUpperCase().slice(-5)}`,
+        status: "pending",
+        createdAt: "Just now",
+      };
+      setState((prev) => {
+        const newAlert: OwnerAlert = {
+          id: `oa-${Date.now()}`,
+          type: "waiter_call",
+          title: `New Table Reservation — ${payload.guestName} (${payload.partySize} guests)`,
+          detail: `${payload.date} at ${payload.timeSlot} · ${payload.seatingPreference}`,
+          time: "Just now",
+          severity: "info",
+        };
+        return {
+          ...prev,
+          reservations: [created, ...prev.reservations],
+          ownerAlerts: [newAlert, ...prev.ownerAlerts].slice(0, 20),
+        };
+      });
+      return created;
+    },
+    []
+  );
+
+  const updateReservationStatus = useCallback(
+    (reservationId: string, status: TableReservation["status"]) => {
+      setState((prev) => ({
+        ...prev,
+        reservations: prev.reservations.map((r) =>
+          r.id === reservationId ? { ...r, status } : r
+        ),
+      }));
+    },
+    []
+  );
 
   return (
     <PosContext.Provider
@@ -1205,6 +1591,15 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
         tickets: state.tickets,
         auditLogs: state.auditLogs,
         ownerAlerts: state.ownerAlerts,
+        storefrontAccounts: state.storefrontAccounts,
+        currentStorefrontCustomer,
+        reservations: state.reservations,
+        registerStorefrontCustomer,
+        loginStorefrontCustomer,
+        logoutStorefrontCustomer,
+        updateStorefrontAddress,
+        createReservation,
+        updateReservationStatus,
         createOrder,
         appendItemsToOrder,
         settleOrder,

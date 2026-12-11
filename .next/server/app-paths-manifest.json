@@ -1,9 +1,6 @@
 {
-  "/login/page": "app/login/page.js",
   "/page": "app/page.js",
-  "/outlets/page": "app/outlets/page.js",
-  "/integrations/page": "app/integrations/page.js",
-  "/super-admin/invoices/page": "app/super-admin/invoices/page.js",
-  "/super-admin/announcements/page": "app/super-admin/announcements/page.js",
-  "/super-admin/subscriptions/page": "app/super-admin/subscriptions/page.js"
+  "/contact/page": "app/contact/page.js",
+  "/pricing/page": "app/pricing/page.js",
+  "/super-admin/settings/page": "app/super-admin/settings/page.js"
 }

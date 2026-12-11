@@ -5,6 +5,7 @@ interface BrandLogoProps {
   subtitle?: string;
   size?: "sm" | "md" | "lg";
   title?: string;
+  truncate?: boolean;
 }
 
 export function BrandLogo({
@@ -12,6 +13,7 @@ export function BrandLogo({
   subtitle = "Restaurant POS",
   size = "md",
   title,
+  truncate = false,
 }: BrandLogoProps) {
   const iconBox =
     size === "sm"
@@ -30,7 +32,11 @@ export function BrandLogo({
   const isDark = variant === "dark";
 
   return (
-    <div className="inline-flex items-center gap-2.5 shrink-0 select-none">
+    <div
+      className={`inline-flex items-center gap-2.5 select-none ${
+        truncate ? "min-w-0 max-w-full" : "shrink-0"
+      }`}
+    >
       {/* Custom SVG Emblem in Leaf-Green & Warm Gold Theme Palette */}
       <div
         style={{
@@ -69,29 +75,29 @@ export function BrandLogo({
         </svg>
       </div>
 
-      <div className="leading-tight">
+      <div className={`leading-tight ${truncate ? "min-w-0" : ""}`}>
         {title ? (
           <span
             className={`font-extrabold ${titleClass} tracking-tight block ${
-              isDark ? "text-white" : "text-[#1A3A2A]"
-            }`}
+              truncate ? "truncate" : ""
+            } ${isDark ? "text-white" : "text-[#1A3A2A]"}`}
           >
             {title}
           </span>
         ) : (
           <span
             className={`font-extrabold ${titleClass} tracking-tight block ${
-              isDark ? "text-white" : "text-[#1A3A2A]"
-            }`}
+              truncate ? "truncate" : ""
+            } ${isDark ? "text-white" : "text-[#1A3A2A]"}`}
           >
-            Dine<span className="text-[#2E9240]">Pulse</span>
+            Dine<span className={isDark ? "text-[#6CE082]" : "text-[#2E9240]"}>Pulse</span>
           </span>
         )}
         {subtitle && (
           <span
             className={`text-[10px] font-bold uppercase tracking-widest block -mt-0.5 ${
-              isDark ? "text-emerald-200" : "text-[#5C7A68]"
-            }`}
+              truncate ? "truncate" : ""
+            } ${isDark ? "text-emerald-200/80" : "text-[#5C7A68]"}`}
           >
             {subtitle}
           </span>

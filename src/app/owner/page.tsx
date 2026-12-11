@@ -234,9 +234,12 @@ export default function OwnerDashboardPage() {
                       <p className="text-xs sm:text-sm font-extrabold text-[#16212E] truncate">
                         #{ord.orderNumber}
                       </p>
-                      <p className="text-[11px] text-[#7A9183]">
-                        {ord.tableNumber ? `Table ${ord.tableNumber}` : ord.channel} ·{" "}
-                        {ord.items.reduce((s, i) => s + i.quantity, 0)} items
+                      <p className="text-[11px] text-[#7A9183] truncate">
+                        {ord.tableNumber ? `Table ${ord.tableNumber}` : ord.channel}
+                        {ord.customerName && ord.customerName !== "Walk-in Guest"
+                          ? ` · ${ord.customerName}`
+                          : ""}{" "}
+                        · {ord.items.reduce((s, i) => s + i.quantity, 0)} items
                       </p>
                     </div>
                   </div>

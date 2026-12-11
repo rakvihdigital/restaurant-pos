@@ -13,19 +13,57 @@ import {
   HeartHandshake,
   Settings,
   LayoutGrid,
+  ClipboardList,
+  ExternalLink,
 } from "lucide-react";
 import { AdminSidebar, SidebarNavGroup } from "@/components/layout/AdminSidebar";
 import { usePos } from "@/context/PosContext";
+import { hasModuleAccess } from "@/lib/planFeatures";
 
 export default function OwnerPortalLayout({ children }: { children: React.ReactNode }) {
-  const { currentBrandOutlet, inventory } = usePos();
+  const {
+    brandOutlets,
+    currentBrandOutlet,
+    setActiveBrandId,
+    inventory,
+    orders,
+    reservations,
+  } = usePos();
   const lowStockCount = inventory.filter((i) => i.currentStock <= i.minThreshold).length;
+  const activeOrdersCount = orders.filter((o) => {
+    if (o.status === "completed" || o.status === "cancelled") return false;
+    if (!currentBrandOutlet) return true;
+    return (
+      o.outletId === currentBrandOutlet.id ||
+      o.outletSlug === currentBrandOutlet.slug ||
+      (currentBrandOutlet.id === "bo-1" && o.outletId === "out-1")
+    );
+  }).length;
+
+  const pendingResCount = reservations.filter(
+    (r) =>
+      r.status === "pending" &&
+      (!currentBrandOutlet ||
+        r.outletId === currentBrandOutlet.id ||
+        r.outletSlug === currentBrandOutlet.slug)
+  ).length;
+
+  const hasInventory = hasModuleAccess(currentBrandOutlet, "inventory");
+  const hasCoupons = hasModuleAccess(currentBrandOutlet, "coupons");
+  const hasCrm = hasModuleAccess(currentBrandOutlet, "crm");
+  const hasStorefront = hasModuleAccess(currentBrandOutlet, "storefront");
 
   const groups: SidebarNavGroup[] = [
     {
       title: "Overview",
       items: [
         { label: "Dashboard", href: "/owner", icon: BarChart3 },
+        {
+          label: "Live Orders",
+          href: "/owner/orders",
+          icon: ClipboardList,
+          badge: activeOrdersCount || undefined,
+        },
         { label: "Sales & GST Reports", href: "/owner/reports", icon: FileSpreadsheet },
       ],
     },
@@ -33,16 +71,36 @@ export default function OwnerPortalLayout({ children }: { children: React.ReactN
       title: "Setup & Operations",
       items: [
         { label: "Menu & Pricing", href: "/owner/menu", icon: UtensilsCrossed },
-        { label: "Tables & Printers", href: "/owner/tables", icon: Grid },
-        { label: "Inventory & Wastage", href: "/owner/inventory", icon: Package, badge: lowStockCount || undefined },
+        {
+          label: "Tables & Reservations",
+          href: "/owner/tables",
+          icon: Grid,
+          badge: pendingResCount || undefined,
+        },
+        {
+          label: "Inventory & Wastage",
+          href: "/owner/inventory",
+          icon: Package,
+          badge: hasInventory ? lowStockCount || undefined : "LOCKED",
+        },
       ],
     },
     {
       title: "People & Growth",
       items: [
         { label: "Staff & Roles", href: "/owner/staff", icon: Users },
-        { label: "Coupons & Offers", href: "/owner/coupons", icon: Tag },
-        { label: "CRM & Loyalty", href: "/owner/customers", icon: HeartHandshake },
+        {
+          label: "Coupons & Offers",
+          href: "/owner/coupons",
+          icon: Tag,
+          badge: hasCoupons ? undefined : "LOCKED",
+        },
+        {
+          label: "CRM & Loyalty",
+          href: "/owner/customers",
+          icon: HeartHandshake,
+          badge: hasCrm ? undefined : "LOCKED",
+        },
         { label: "Outlet Settings", href: "/owner/settings", icon: Settings },
       ],
     },
@@ -53,10 +111,38 @@ export default function OwnerPortalLayout({ children }: { children: React.ReactN
       brandTitle={currentBrandOutlet?.brandName || "Spice Route"}
       brandSubtitle={currentBrandOutlet?.outletName || "Owner Back Office"}
       groups={groups}
+      headerSlot={
+        <div className="space-y-1">
+          <label className="block text-[10px] font-extrabold uppercase tracking-wider text-[#6D8276]">
+            Active Brand Workspace
+          </label>
+          <select
+            value={currentBrandOutlet?.id || "bo-1"}
+            onChange={(e) => setActiveBrandId(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCEAD5] text-xs font-extrabold text-[#16212E] focus:outline-none focus:border-[#2E9240]"
+          >
+            {brandOutlets.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.brandName} ({b.plan})
+              </option>
+            ))}
+          </select>
+        </div>
+      }
       userName={`${currentBrandOutlet?.brandName || "Brand"} Admin`}
       userRole={`${currentBrandOutlet?.plan || "Enterprise"} · ${currentBrandOutlet?.city || "India"}`}
       headerRight={
         <div className="flex items-center gap-2">
+          {currentBrandOutlet?.slug && hasStorefront && (
+            <Link
+              href={`/r/${currentBrandOutlet.slug}`}
+              target="_blank"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#ECF9E6] hover:bg-[#DCF2D1] border border-[#C6E8B8] text-xs font-extrabold text-[#1E873C] transition"
+            >
+              <span>Website</span>
+              <ExternalLink className="w-3 h-3" />
+            </Link>
+          )}
           <Link
             href="/portal"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-xs font-extrabold text-brand-700 transition"
@@ -64,9 +150,6 @@ export default function OwnerPortalLayout({ children }: { children: React.ReactN
             <LayoutGrid className="w-3.5 h-3.5" />
             <span>All 9 Portals</span>
           </Link>
-          <span className="hidden sm:inline-block px-3 py-1.5 rounded-xl bg-gray-100 border border-gray-200 text-xs font-extrabold text-ink-900">
-            {currentBrandOutlet?.outletName} · {currentBrandOutlet?.city}
-          </span>
         </div>
       }
     >
