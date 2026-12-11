@@ -10,6 +10,7 @@ import { BRAND_APPEARANCE_BY_SLUG } from "@/data/tenantMenus";
 import { BRAND_THEMES } from "@/lib/brandThemes";
 
 const WORKSPACES = [
+  { label: "Client Workspace Hub — All 9 Portals (/portal)", route: "/portal" },
   { label: "Restaurant Owner / Manager (/owner)", route: "/owner" },
   { label: "POS Cashier Terminal (/pos)", route: "/pos" },
   { label: "Waiter Captain App (/captain)", route: "/captain" },
@@ -21,7 +22,7 @@ export default function LoginPage() {
   const router = useRouter();
   const { brandOutlets, setActiveBrandId } = usePos();
 
-  const [workspace, setWorkspace] = useState("/owner");
+  const [workspace, setWorkspace] = useState("/portal");
   const [outletSlug, setOutletSlug] = useState("spice-route");
   const [accessKey, setAccessKey] = useState("spiceroute-hq");
   const [error, setError] = useState<string | null>(null);
@@ -86,7 +87,7 @@ export default function LoginPage() {
             className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/80 shadow-elevated space-y-4"
           >
             {error && (
-              <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold flex items-center gap-2">
+              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -153,7 +154,7 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white font-bold text-sm shadow-brand inline-flex items-center justify-center gap-2 transition"
+              className="btn-shimmer w-full py-3.5 rounded-full bg-gradient-to-r from-[#38AA4C] to-[#268B3C] hover:from-[#2F9A42] hover:to-[#1F7732] text-white font-extrabold text-sm shadow-brand inline-flex items-center justify-center gap-2 transition"
             >
               <span>Enter Isolated Workspace</span>
               <ArrowRight className="w-4 h-4" />
@@ -183,7 +184,7 @@ export default function LoginPage() {
                   type="button"
                   key={b.id}
                   onClick={() => {
-                    setWorkspace("/owner");
+                    setWorkspace("/portal");
                     setOutletSlug(b.slug);
                     setAccessKey(key);
                     setError(null);
@@ -218,10 +219,10 @@ export default function LoginPage() {
               setAccessKey("dinepulse-hq");
               setError(null);
             }}
-            className="w-full p-3 rounded-2xl bg-ink-950 text-white text-left text-xs font-bold hover:bg-ink-800 transition"
+            className="w-full p-3.5 rounded-2xl bg-[#ECE8FF] border border-[#D4CAFF] text-[#281E5D] text-left text-xs font-bold hover:bg-[#E1DAFF] transition"
           >
             <p className="font-extrabold">DinePulse HQ (Super Admin)</p>
-            <p className="text-[11px] text-gray-400 font-mono mt-0.5">Key: dinepulse-hq</p>
+            <p className="text-[11px] text-[#5B4EA6] font-mono mt-0.5">Key: dinepulse-hq</p>
           </button>
         </div>
       </div>

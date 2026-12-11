@@ -19,6 +19,8 @@ import {
   BookOpen,
   X,
   TrendingUp,
+  Activity,
+  BellRing,
 } from "lucide-react";
 import { MarketingHeader } from "@/components/layout/MarketingHeader";
 import { MarketingFooter } from "@/components/layout/MarketingFooter";
@@ -110,6 +112,8 @@ const BLOG_POSTS = [
   },
 ];
 
+const HERO_BARS = [42, 68, 56, 86, 74, 96, 84];
+
 export default function MarketingHomePage() {
   const { addDemoLead } = usePos();
   const [selectedOutletType, setSelectedOutletType] = useState(OUTLET_TYPES[0]);
@@ -143,115 +147,181 @@ export default function MarketingHomePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#FBFEF7] overflow-x-clip">
       <MarketingHeader />
 
-      {/* HERO SECTION */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-rose-50/60 via-white to-white pt-12 pb-16 sm:pt-20 sm:pb-24">
-        {/* Ambient Animated Glow */}
+      {/* PASTEL MINT-LIME & WARM GOLD HERO (MATCHING REFERENCE IMAGE 1) */}
+      <section
+        style={{
+          background:
+            "linear-gradient(135deg, #F3FBE7 0%, #FBFEF7 48%, #EEF8ED 100%)",
+        }}
+        className="relative overflow-hidden text-ink-950 pt-14 pb-20 sm:pt-20 sm:pb-24"
+      >
+        {/* Soft Organic Pastel Lime Blobs */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-0 w-[520px] h-[520px] rounded-full bg-brand-500/10 blur-3xl animate-pulse-glow"
+          className="pointer-events-none absolute -top-24 -right-20 w-[480px] h-[480px] rounded-full bg-[#DCF1BC]/65 blur-3xl animate-aurora"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-40 -left-24 w-[380px] h-[380px] rounded-full bg-amber-400/10 blur-3xl animate-pulse-glow"
+          className="pointer-events-none absolute bottom-0 right-10 w-[340px] h-[340px] rounded-full bg-[#D7F0C2]/55 blur-3xl animate-aurora-slow"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-32 -left-24 w-[360px] h-[360px] rounded-full bg-[#E8F7CF]/60 blur-3xl animate-aurora-slow"
         />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            {/* Left Copy */}
             <div className="lg:col-span-6 space-y-6">
-              <div className="animate-fade-up inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-brand-200/80 shadow-soft text-brand-700 text-xs font-extrabold">
-                <Sparkles className="w-3.5 h-3.5 text-brand-600" />
+              <div className="animate-fade-up inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#EBF5DF] border border-[#D8EBC3] text-[#2F7D38] text-xs font-extrabold">
+                <Sparkles className="w-3.5 h-3.5 text-[#F5A623]" />
                 <span>Trusted by 75,000+ Indian Restaurants &amp; Chains</span>
               </div>
 
-              <h1 className="animate-fade-up-1 text-4xl sm:text-5xl lg:text-[58px] font-extrabold text-ink-950 tracking-tight leading-[1.06]">
+              <h1 className="animate-fade-up-1 text-4xl sm:text-5xl lg:text-[60px] font-extrabold text-ink-950 tracking-tight leading-[1.06]">
                 Restaurant POS software made{" "}
-                <span className="bg-gradient-to-r from-brand-600 via-rose-600 to-amber-600 bg-clip-text text-transparent">
-                  effortlessly fast.
-                </span>
+                <span className="bg-gradient-to-r from-[#187A6D] via-[#3A9D44] to-[#4DAE46] bg-clip-text text-transparent">
+                  effortlessly
+                </span>{" "}
+                <span className="text-[#F5B025]">fast.</span>
               </h1>
 
-              <p className="animate-fade-up-2 text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl">
+              <p className="animate-fade-up-2 text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
                 Run 3-second GST billing, kitchen KDS, captain apps, QR table menus, Swiggy &amp; Zomato sync, recipe inventory, and your own commission-free ordering website — from one unified platform.
               </p>
 
-              <div className="animate-fade-up-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+              <div className="animate-fade-up-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
                 <Link
                   href="/contact"
-                  className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white font-bold text-base shadow-brand hover:-translate-y-0.5 transition duration-200"
+                  className="btn-shimmer inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-gradient-to-r from-[#38AA4C] to-[#268B3C] hover:from-[#2F9A42] hover:to-[#1F7732] text-white font-extrabold text-base shadow-brand hover:-translate-y-0.5 transition duration-200"
                 >
                   <span>Book a Free Demo</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
                   href="/pricing"
-                  className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-ink-950 hover:bg-ink-800 text-white font-bold text-base hover:-translate-y-0.5 transition duration-200"
+                  className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-[#F5FBE9] border border-[#CFE4BE] text-[#1F6F31] font-extrabold text-base shadow-soft hover:-translate-y-0.5 transition duration-200"
                 >
                   <span>View Plans &amp; Pricing</span>
                 </Link>
               </div>
 
-              <div className="animate-fade-up-3 grid grid-cols-3 gap-4 pt-5 border-t border-gray-200/70 max-w-lg">
+              <div className="animate-fade-up-3 grid grid-cols-3 gap-4 pt-6 border-t border-[#DFEDD1] max-w-lg">
                 <div>
                   <p className="text-2xl sm:text-3xl font-extrabold text-ink-950">75K+</p>
-                  <p className="text-xs font-medium text-gray-500">Active Outlets</p>
+                  <p className="text-xs font-semibold text-slate-500">Active Outlets</p>
                 </div>
                 <div>
-                  <p className="text-2xl sm:text-3xl font-extrabold text-ink-950">2.8s</p>
-                  <p className="text-xs font-medium text-gray-500">Avg. GST Bill Time</p>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-[#F5A623]">2.8s</p>
+                  <p className="text-xs font-semibold text-slate-500">Avg. GST Bill Time</p>
                 </div>
                 <div>
-                  <p className="text-2xl sm:text-3xl font-extrabold text-ink-950">99.95%</p>
-                  <p className="text-xs font-medium text-gray-500">Cloud + Offline SLA</p>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-[#2B9545]">99.95%</p>
+                  <p className="text-xs font-semibold text-slate-500">Cloud + Offline SLA</p>
                 </div>
               </div>
             </div>
 
-            {/* Hero Visual with Floating Animated Cards */}
+            {/* Right: Soft Frosted White Pastel Dashboard Card */}
             <div className="lg:col-span-6 relative animate-fade-up-2">
-              <div className="relative rounded-[28px] overflow-hidden shadow-elevated border border-gray-200/80 bg-ink-950">
-                <img
-                  src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1000&q=80"
-                  alt="Modern Indian restaurant powered by DinePulse POS"
-                  className="w-full h-[340px] sm:h-[450px] object-cover opacity-85"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/35 to-transparent" />
-
-                {/* Floating Top-Left Card */}
-                <div className="hidden sm:flex items-center gap-3 absolute top-5 left-5 bg-white/95 backdrop-blur-md rounded-2xl px-4 py-3 shadow-elevated border border-white/70 animate-float-slow">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <TrendingUp className="w-5 h-5" />
+              <div className="relative rounded-[30px] bg-white/90 backdrop-blur-xl border border-[#DFEDD3] p-5 sm:p-6 shadow-elevated space-y-5">
+                {/* Card Header */}
+                <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-[#ECF4E3]">
+                  <div className="flex items-center gap-2.5">
+                    <div className="relative flex h-3 w-3">
+                      <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#38AA4C]" />
+                      <span className="relative inline-flex rounded-full h-3 w-3 bg-[#38AA4C]" />
+                    </div>
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-ink-950">
+                      DinePulse Live Kitchen &amp; POS Sync
+                    </span>
                   </div>
-                  <div>
-                    <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wide">Direct Orders</p>
-                    <p className="text-sm font-extrabold text-ink-950">+34% Zero-Commission</p>
+                  <span className="px-3 py-1 rounded-full bg-[#EBF9D3] border border-[#CFE9A5] text-[#2F7D32] text-[10px] font-extrabold uppercase">
+                    Offline-First Active
+                  </span>
+                </div>
+
+                {/* Live Animated Revenue Graph + KOT Cards */}
+                <div className="grid grid-cols-12 gap-4 items-stretch">
+                  <div className="col-span-7 rounded-2xl bg-[#FAFDFA] border border-[#E6F1DD] p-4 flex flex-col justify-between space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                          Today&apos;s Live Gross Sales
+                        </p>
+                        <p className="text-2xl font-extrabold text-ink-950 mt-0.5">₹1,48,920</p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E6F9ED] text-[#238842] text-[11px] font-extrabold">
+                        <TrendingUp className="w-3 h-3" /> +24%
+                      </span>
+                    </div>
+
+                    {/* Soft Pastel Green & Gold Spark Bars */}
+                    <div className="h-24 flex items-end justify-between gap-2 pt-2">
+                      {HERO_BARS.map((height, idx) => (
+                        <div key={idx} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+                          <div
+                            style={{
+                              height: `${height}%`,
+                              animationDelay: `${idx * 0.22}s`,
+                            }}
+                            className={`w-full rounded-t-lg animate-bar-pulse ${
+                              idx === 5
+                                ? "bg-gradient-to-t from-[#F59E0B] to-[#FDE047]"
+                                : "bg-gradient-to-t from-[#4ADE80] to-[#A7F3B5]"
+                            }`}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Right Live Floating Cards */}
+                  <div className="col-span-5 space-y-3 flex flex-col justify-between">
+                    <div className="rounded-2xl bg-[#FBFEF7] border border-[#E4F0D7] p-3.5 shadow-soft animate-float-slow">
+                      <div className="flex items-center justify-between text-[11px] font-extrabold text-[#D97706]">
+                        <span className="inline-flex items-center gap-1">
+                          <ChefHat className="w-3.5 h-3.5" /> KOT #109
+                        </span>
+                        <span>2m</span>
+                      </div>
+                      <p className="text-xs font-extrabold text-ink-950 mt-1">Table T4 · Tandoor</p>
+                      <p className="text-[10px] text-slate-500">Pushed to KDS &amp; Token TV</p>
+                    </div>
+
+                    <div className="rounded-2xl bg-[#FBFEF7] border border-[#E4F0D7] p-3.5 shadow-soft animate-float-delayed">
+                      <div className="flex items-center justify-between text-[11px] font-extrabold text-[#2E9240]">
+                        <span className="inline-flex items-center gap-1">
+                          <BellRing className="w-3.5 h-3.5" /> Direct Web
+                        </span>
+                        <span>0% Fee</span>
+                      </div>
+                      <p className="text-xs font-extrabold text-ink-950 mt-1">₹1,240 Paid via UPI</p>
+                      <p className="text-[10px] text-slate-500">Auto-accepted · GST Ready</p>
+                    </div>
                   </div>
                 </div>
 
-                {/* Floating Top-Right Card */}
-                <div className="hidden sm:flex items-center gap-2.5 absolute top-5 right-5 bg-ink-950/85 backdrop-blur-md text-white rounded-2xl px-3.5 py-2.5 border border-white/15 animate-float-delayed">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-xs font-bold">Offline-First Ready</span>
-                </div>
-
-                {/* Bottom Glass Metric Strip */}
-                <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md rounded-2xl p-4 shadow-elevated border border-white/60">
-                  <div className="grid grid-cols-3 gap-3 text-center sm:text-left">
-                    <div className="p-2.5 rounded-xl bg-gray-50">
-                      <p className="text-[11px] font-bold text-gray-500 uppercase">Daily Bills</p>
-                      <p className="text-lg sm:text-xl font-extrabold text-ink-950">4.2M+</p>
+                {/* Bottom 3 Pastel Metric Pills */}
+                <div className="grid grid-cols-3 gap-3 pt-1">
+                  {[
+                    { label: "Daily Bills", value: "4.2M+", accent: "text-ink-950" },
+                    { label: "Integrations", value: "200+", accent: "text-[#F5A623]" },
+                    { label: "Go-Live", value: "< 24 Hrs", accent: "text-[#2B9545]" },
+                  ].map((stat) => (
+                    <div
+                      key={stat.label}
+                      className="rounded-2xl bg-[#F6FBF0] border border-[#E4F0D7] p-3 text-center"
+                    >
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        {stat.label}
+                      </p>
+                      <p className={`text-lg font-extrabold mt-0.5 ${stat.accent}`}>{stat.value}</p>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-gray-50">
-                      <p className="text-[11px] font-bold text-gray-500 uppercase">Integrations</p>
-                      <p className="text-lg sm:text-xl font-extrabold text-brand-600">200+</p>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-gray-50">
-                      <p className="text-[11px] font-bold text-gray-500 uppercase">Onboarding</p>
-                      <p className="text-lg sm:text-xl font-extrabold text-emerald-600">&lt; 24 Hrs</p>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -260,18 +330,20 @@ export default function MarketingHomePage() {
       </section>
 
       {/* ANIMATED TRUST MARQUEE */}
-      <section className="py-6 border-y border-gray-100 bg-gray-50/70 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 mb-3 text-center">
-          <p className="text-[11px] font-extrabold uppercase tracking-widest text-gray-400">
+      <section className="py-7 border-y border-[#E6F1DD] bg-white overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 mb-3.5 flex items-center justify-center gap-4">
+          <span className="h-px w-14 bg-[#CBE2BC]" />
+          <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#1B5E3A]">
             Powering India&apos;s Fastest-Growing Hospitality Brands
           </p>
+          <span className="h-px w-14 bg-[#CBE2BC]" />
         </div>
         <div className="relative overflow-hidden">
           <div className="animate-marquee gap-4">
             {[...BRAND_MARQUEE, ...BRAND_MARQUEE].map((brand, idx) => (
               <span
                 key={`${brand}-${idx}`}
-                className="mx-2 px-5 py-2.5 rounded-full bg-white border border-gray-200/80 text-xs sm:text-sm font-extrabold text-ink-800 shadow-sm whitespace-nowrap"
+                className="mx-2 px-5 py-2.5 rounded-full bg-[#F5FBE9] border border-[#DFEDD3] text-xs sm:text-sm font-extrabold text-ink-900 shadow-sm whitespace-nowrap"
               >
                 {brand}
               </span>
@@ -281,11 +353,11 @@ export default function MarketingHomePage() {
       </section>
 
       {/* CORE FEATURES */}
-      <section className="py-16 sm:py-24 bg-white">
+      <section className="py-16 sm:py-24 bg-[#FBFEF7]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
             <div className="max-w-2xl">
-              <p className="text-xs font-extrabold uppercase tracking-widest text-brand-600 mb-2">
+              <p className="text-xs font-extrabold uppercase tracking-widest text-[#2E9240] mb-2">
                 Smart POS Features
               </p>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-ink-950 tracking-tight">
@@ -294,7 +366,7 @@ export default function MarketingHomePage() {
             </div>
             <Link
               href="/features"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 hover:text-brand-700"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#2E9240] hover:text-[#247634]"
             >
               <span>Explore all features</span>
               <ArrowRight className="w-4 h-4" />
@@ -338,13 +410,13 @@ export default function MarketingHomePage() {
               return (
                 <div
                   key={feat.title}
-                  className="bg-white rounded-3xl p-6 sm:p-7 border border-gray-200/80 shadow-soft hover:shadow-elevated hover:border-brand-200 hover:-translate-y-1 transition duration-300 group"
+                  className="bg-white rounded-3xl p-6 sm:p-7 border border-[#E2EFD8] shadow-soft hover:shadow-elevated hover:border-[#B8DF98] hover:-translate-y-1.5 transition-all duration-300 group"
                 >
-                  <div className="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-5 group-hover:bg-gradient-to-br group-hover:from-brand-600 group-hover:to-rose-600 group-hover:text-white transition duration-300">
+                  <div className="w-12 h-12 rounded-2xl bg-[#EFF8E2] text-[#2E9240] flex items-center justify-center mb-5 group-hover:bg-gradient-to-br group-hover:from-[#38AA4C] group-hover:to-[#268B3C] group-hover:text-white group-hover:scale-105 transition-all duration-300">
                     <Icon className="w-6 h-6" />
                   </div>
                   <h3 className="text-lg font-extrabold text-ink-950 mb-2">{feat.title}</h3>
-                  <p className="text-sm text-gray-600 leading-relaxed">{feat.desc}</p>
+                  <p className="text-sm text-slate-600 leading-relaxed">{feat.desc}</p>
                 </div>
               );
             })}
@@ -352,18 +424,21 @@ export default function MarketingHomePage() {
         </div>
       </section>
 
-      {/* OUTLET TYPES INTERACTIVE SHOWCASE */}
-      <section id="outlets" className="py-16 sm:py-24 bg-ink-950 text-white relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 right-0 w-[420px] h-[420px] rounded-full bg-brand-600/15 blur-3xl"
-        />
+      {/* OUTLET TYPES INTERACTIVE SHOWCASE (PASTEL MINT-SAGE — ZERO BLACK) */}
+      <section
+        id="outlets"
+        style={{
+          background:
+            "linear-gradient(135deg, #EDF8DE 0%, #F7FCF1 52%, #E8F5ED 100%)",
+        }}
+        className="py-16 sm:py-24 text-ink-950 relative overflow-hidden border-y border-[#DCECC9]"
+      >
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-10">
-            <p className="text-xs font-extrabold uppercase tracking-widest text-brand-400 mb-2">
+            <p className="text-xs font-extrabold uppercase tracking-widest text-[#2E9240] mb-2">
               Built For Every Format
             </p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink-950">
               Tailored workflows for your exact outlet type.
             </h2>
           </div>
@@ -373,10 +448,10 @@ export default function MarketingHomePage() {
               <button
                 key={o.id}
                 onClick={() => setSelectedOutletType(o)}
-                className={`px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition ${
+                className={`px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition ${
                   selectedOutletType.id === o.id
-                    ? "bg-gradient-to-r from-brand-600 to-rose-600 text-white shadow-brand"
-                    : "bg-white/10 text-gray-300 hover:bg-white/15"
+                    ? "bg-gradient-to-r from-[#38AA4C] to-[#268B3C] text-white shadow-brand"
+                    : "bg-white border border-[#D7E8C7] text-ink-800 hover:bg-[#F3FAE8]"
                 }`}
               >
                 {o.name}
@@ -384,7 +459,7 @@ export default function MarketingHomePage() {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white/[0.04] backdrop-blur-sm border border-white/10 rounded-3xl p-5 sm:p-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white/95 backdrop-blur-md border border-[#DFEDD3] rounded-3xl p-5 sm:p-8 shadow-elevated">
             <div className="lg:col-span-6 overflow-hidden rounded-2xl">
               <img
                 key={selectedOutletType.id}
@@ -394,19 +469,19 @@ export default function MarketingHomePage() {
               />
             </div>
             <div className="lg:col-span-6 space-y-5">
-              <span className="inline-flex px-3 py-1 rounded-full bg-brand-600/20 text-brand-300 text-xs font-bold">
+              <span className="inline-flex px-3.5 py-1 rounded-full bg-[#EFF8E2] border border-[#D5EBC0] text-[#2A8B3C] text-xs font-extrabold">
                 {selectedOutletType.name} Solution
               </span>
-              <h3 className="text-2xl sm:text-3xl font-extrabold leading-tight">
+              <h3 className="text-2xl sm:text-3xl font-extrabold leading-tight text-ink-950">
                 {selectedOutletType.tagline}
               </h3>
-              <p className="text-gray-300 text-sm sm:text-base leading-relaxed">
+              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
                 {selectedOutletType.desc}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                 {selectedOutletType.highlights.map((h) => (
-                  <div key={h} className="flex items-center gap-2 text-sm font-semibold text-white">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <div key={h} className="flex items-center gap-2 text-sm font-bold text-ink-900">
+                    <CheckCircle2 className="w-4 h-4 text-[#2E9240] shrink-0" />
                     <span>{h}</span>
                   </div>
                 ))}
@@ -414,7 +489,7 @@ export default function MarketingHomePage() {
               <div className="pt-3">
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition"
+                  className="btn-shimmer inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#38AA4C] to-[#268B3C] hover:from-[#2F9A42] hover:to-[#1F7732] text-white text-sm font-extrabold shadow-brand transition"
                 >
                   Book {selectedOutletType.name} Demo <ArrowRight className="w-4 h-4" />
                 </Link>
@@ -428,7 +503,7 @@ export default function MarketingHomePage() {
       <section id="integrations" className="py-16 sm:py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <p className="text-xs font-extrabold uppercase tracking-widest text-brand-600 mb-2">
+            <p className="text-xs font-extrabold uppercase tracking-widest text-[#2E9240] mb-2">
               200+ Ecosystem Integrations
             </p>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-ink-950 tracking-tight">
@@ -439,20 +514,20 @@ export default function MarketingHomePage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             {[
               { name: "Swiggy", tag: "Auto Orders & Menu", color: "bg-orange-50 text-orange-700 border-orange-200" },
-              { name: "Zomato", tag: "Live KOT & OTP", color: "bg-red-50 text-red-700 border-red-200" },
-              { name: "Razorpay", tag: "UPI & Card Links", color: "bg-blue-50 text-blue-700 border-blue-200" },
-              { name: "PhonePe", tag: "Dynamic QR Pay", color: "bg-purple-50 text-purple-700 border-purple-200" },
-              { name: "Tally Prime", tag: "GST Accounting Sync", color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-              { name: "WhatsApp API", tag: "Digital Bills & CRM", color: "bg-green-50 text-green-700 border-green-200" },
+              { name: "Zomato", tag: "Live KOT & OTP", color: "bg-amber-50 text-amber-800 border-amber-200" },
+              { name: "Razorpay", tag: "UPI & Card Links", color: "bg-sky-50 text-sky-700 border-sky-200" },
+              { name: "PhonePe", tag: "Dynamic QR Pay", color: "bg-lavender-50 text-lavender-600 border-lavender-200" },
+              { name: "Tally Prime", tag: "GST Accounting Sync", color: "bg-[#EFF8E2] text-[#2A8B3C] border-[#D5EBC0]" },
+              { name: "WhatsApp API", tag: "Digital Bills & CRM", color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
             ].map((intg) => (
               <div
                 key={intg.name}
-                className="p-5 rounded-2xl border border-gray-200/80 bg-white hover:shadow-elevated hover:-translate-y-1 transition duration-200 text-center flex flex-col items-center justify-center gap-2"
+                className="p-5 rounded-2xl border border-[#E6F1DD] bg-[#FAFDFA] hover:bg-white hover:shadow-elevated hover:-translate-y-1.5 transition-all duration-200 text-center flex flex-col items-center justify-center gap-2"
               >
                 <span className={`px-3 py-1.5 rounded-xl text-sm font-extrabold border ${intg.color}`}>
                   {intg.name}
                 </span>
-                <p className="text-xs font-semibold text-gray-500">{intg.tag}</p>
+                <p className="text-xs font-semibold text-slate-500">{intg.tag}</p>
               </div>
             ))}
           </div>
@@ -460,11 +535,11 @@ export default function MarketingHomePage() {
       </section>
 
       {/* TESTIMONIALS & BLOG */}
-      <section id="blog" className="py-16 sm:py-24 bg-gray-50/70 border-t border-gray-100">
+      <section id="blog" className="py-16 sm:py-24 bg-[#F5FBE9] border-t border-[#E2EFD8]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
           <div>
             <div className="text-center max-w-2xl mx-auto mb-10">
-              <p className="text-xs font-extrabold uppercase tracking-widest text-brand-600 mb-2">
+              <p className="text-xs font-extrabold uppercase tracking-widest text-[#2E9240] mb-2">
                 Loved By Restaurateurs
               </p>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-ink-950 tracking-tight">
@@ -495,7 +570,7 @@ export default function MarketingHomePage() {
               ].map((t) => (
                 <div
                   key={t.author}
-                  className="p-6 rounded-3xl bg-white border border-gray-200/80 shadow-soft hover:shadow-elevated transition flex flex-col justify-between"
+                  className="p-6 rounded-3xl bg-white border border-[#E2EFD8] shadow-soft hover:shadow-elevated hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex gap-1 text-amber-400 mb-4">
@@ -505,9 +580,9 @@ export default function MarketingHomePage() {
                     </div>
                     <p className="text-sm text-ink-800 leading-relaxed">&ldquo;{t.quote}&rdquo;</p>
                   </div>
-                  <div className="mt-5 pt-4 border-t border-gray-100">
+                  <div className="mt-5 pt-4 border-t border-[#EFF6E8]">
                     <p className="text-sm font-extrabold text-ink-950">{t.author}</p>
-                    <p className="text-xs text-gray-500">{t.role}</p>
+                    <p className="text-xs text-slate-500">{t.role}</p>
                   </div>
                 </div>
               ))}
@@ -517,14 +592,14 @@ export default function MarketingHomePage() {
           <div>
             <div className="flex items-end justify-between gap-4 mb-8">
               <div>
-                <p className="text-xs font-extrabold uppercase tracking-widest text-brand-600 mb-1">
+                <p className="text-xs font-extrabold uppercase tracking-widest text-[#2E9240] mb-1">
                   Resources &amp; Playbooks
                 </p>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-ink-950">
                   Insights for profitable restaurants
                 </h2>
               </div>
-              <Link href="/features" className="text-sm font-bold text-brand-600 hover:underline hidden sm:inline">
+              <Link href="/features" className="text-sm font-bold text-[#2E9240] hover:underline hidden sm:inline">
                 Explore Platform →
               </Link>
             </div>
@@ -534,7 +609,7 @@ export default function MarketingHomePage() {
                 <article
                   key={post.id}
                   onClick={() => setActiveBlog(post)}
-                  className="cursor-pointer rounded-3xl border border-gray-200/80 overflow-hidden bg-white hover:shadow-elevated hover:-translate-y-1 transition duration-300 group flex flex-col"
+                  className="cursor-pointer rounded-3xl border border-[#E2EFD8] overflow-hidden bg-white hover:shadow-elevated hover:-translate-y-1.5 transition-all duration-300 group flex flex-col"
                 >
                   <div className="h-44 overflow-hidden">
                     <img
@@ -545,17 +620,17 @@ export default function MarketingHomePage() {
                   </div>
                   <div className="p-5 flex-1 flex flex-col justify-between">
                     <div>
-                      <div className="flex items-center gap-2 text-xs font-bold text-brand-600 mb-2">
+                      <div className="flex items-center gap-2 text-xs font-bold text-[#2E9240] mb-2">
                         <span>{post.category}</span>
-                        <span className="text-gray-300">•</span>
-                        <span className="text-gray-500 font-semibold">{post.readTime}</span>
+                        <span className="text-slate-300">•</span>
+                        <span className="text-slate-500 font-semibold">{post.readTime}</span>
                       </div>
-                      <h3 className="text-base font-extrabold text-ink-950 group-hover:text-brand-600 transition">
+                      <h3 className="text-base font-extrabold text-ink-950 group-hover:text-[#2E9240] transition">
                         {post.title}
                       </h3>
-                      <p className="mt-2 text-xs text-gray-600 leading-relaxed">{post.excerpt}</p>
+                      <p className="mt-2 text-xs text-slate-600 leading-relaxed">{post.excerpt}</p>
                     </div>
-                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-ink-900 group-hover:text-brand-600">
+                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-ink-900 group-hover:text-[#2E9240]">
                       <BookOpen className="w-3.5 h-3.5" /> Read Article
                     </span>
                   </div>
@@ -567,49 +642,49 @@ export default function MarketingHomePage() {
       </section>
 
       {/* DEMO BOOKING SECTION */}
-      <section id="demo" className="py-16 sm:py-24 bg-white border-t border-gray-100">
+      <section id="demo" className="py-16 sm:py-24 bg-white border-t border-[#E6F1DD]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-5 space-y-5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-extrabold">
-                <Zap className="w-3.5 h-3.5" /> Free Personalized Demo
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#EFF8E2] text-[#2A8B3C] text-xs font-extrabold">
+                <Zap className="w-3.5 h-3.5 text-[#F5A623]" /> Free Personalized Demo
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-ink-950 tracking-tight">
                 See DinePulse live with your own restaurant menu.
               </h2>
-              <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
+              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
                 Our restaurant specialists will walk you through POS billing, KDS, Swiggy/Zomato sync, and hardware setup in 20 minutes.
               </p>
               <ul className="space-y-3 text-sm font-semibold text-ink-800">
                 <li className="flex items-center gap-2.5">
-                  <Clock className="w-4 h-4 text-brand-600" />
+                  <Clock className="w-4 h-4 text-[#2E9240]" />
                   <span>Go live in under 24 hours with free menu digitization</span>
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-brand-600" />
+                  <Activity className="w-4 h-4 text-[#2E9240]" />
                   <span>Works on your existing Windows PC, Android tablet, or iPad</span>
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <ShieldCheck className="w-4 h-4 text-brand-600" />
+                  <ShieldCheck className="w-4 h-4 text-[#2E9240]" />
                   <span>Zero lock-in with transparent annual &amp; monthly plans</span>
                 </li>
               </ul>
             </div>
 
             <div className="lg:col-span-7">
-              <div className="bg-gray-50/70 rounded-3xl p-6 sm:p-8 shadow-elevated border border-gray-200/80">
+              <div className="bg-[#F6FBF0] rounded-3xl p-6 sm:p-8 shadow-elevated border border-[#DFEDD3]">
                 {leadSubmitted ? (
                   <div className="text-center py-8 space-y-4">
-                    <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+                    <div className="w-16 h-16 rounded-full bg-[#E6F9ED] text-[#2E9240] flex items-center justify-center mx-auto">
                       <CheckCircle2 className="w-8 h-8" />
                     </div>
                     <h3 className="text-2xl font-extrabold text-ink-950">Demo Request Confirmed!</h3>
-                    <p className="text-sm text-gray-600 max-w-md mx-auto">
+                    <p className="text-sm text-slate-600 max-w-md mx-auto">
                       Thank you! A DinePulse restaurant specialist will call you within 15 minutes to schedule your personalized walkthrough.
                     </p>
                     <button
                       onClick={() => setLeadSubmitted(false)}
-                      className="px-5 py-2.5 rounded-xl bg-ink-950 text-white text-sm font-bold"
+                      className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#38AA4C] to-[#268B3C] text-white text-sm font-bold"
                     >
                       Submit Another Inquiry
                     </button>
@@ -623,39 +698,39 @@ export default function MarketingHomePage() {
                         value={leadForm.name}
                         onChange={(e) => setLeadForm({ ...leadForm, name: e.target.value })}
                         placeholder="Your Name *"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#D7E8C7] bg-white text-sm"
                       />
                       <input
                         required
                         value={leadForm.restaurantName}
                         onChange={(e) => setLeadForm({ ...leadForm, restaurantName: e.target.value })}
                         placeholder="Restaurant / Brand Name *"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#D7E8C7] bg-white text-sm"
                       />
                       <input
                         required
                         value={leadForm.phone}
                         onChange={(e) => setLeadForm({ ...leadForm, phone: e.target.value })}
                         placeholder="Phone Number *"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#D7E8C7] bg-white text-sm"
                       />
                       <input
                         type="email"
                         value={leadForm.email}
                         onChange={(e) => setLeadForm({ ...leadForm, email: e.target.value })}
                         placeholder="Email Address"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#D7E8C7] bg-white text-sm"
                       />
                       <input
                         value={leadForm.city}
                         onChange={(e) => setLeadForm({ ...leadForm, city: e.target.value })}
                         placeholder="City"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#D7E8C7] bg-white text-sm"
                       />
                       <select
                         value={leadForm.outletType}
                         onChange={(e) => setLeadForm({ ...leadForm, outletType: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#D7E8C7] bg-white text-sm"
                       >
                         <option>Fine Dine</option>
                         <option>QSR &amp; Fast Food</option>
@@ -666,7 +741,7 @@ export default function MarketingHomePage() {
                     </div>
                     <button
                       type="submit"
-                      className="w-full py-3.5 rounded-xl bg-gradient-to-r from-brand-600 to-rose-600 hover:from-brand-700 hover:to-rose-700 text-white font-bold text-sm shadow-brand transition"
+                      className="btn-shimmer w-full py-3.5 rounded-full bg-gradient-to-r from-[#38AA4C] to-[#268B3C] hover:from-[#2F9A42] hover:to-[#1F7732] text-white font-extrabold text-sm shadow-brand transition"
                     >
                       Schedule My Free Demo →
                     </button>
@@ -681,27 +756,27 @@ export default function MarketingHomePage() {
       <MarketingFooter />
 
       {activeBlog && (
-        <div className="fixed inset-0 z-50 bg-ink-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-ink-950/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-elevated">
             <div className="relative h-56">
               <img src={activeBlog.image} alt={activeBlog.title} className="w-full h-full object-cover" />
               <button
                 onClick={() => setActiveBlog(null)}
-                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 text-ink-950 flex items-center justify-center shadow"
+                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/95 text-ink-950 flex items-center justify-center shadow"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-6 sm:p-8 space-y-4">
-              <span className="inline-flex px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 text-xs font-bold">
+              <span className="inline-flex px-3 py-1 rounded-full bg-[#EFF8E2] text-[#2A8B3C] text-xs font-bold">
                 {activeBlog.category} · {activeBlog.readTime}
               </span>
               <h3 className="text-2xl font-extrabold text-ink-950">{activeBlog.title}</h3>
-              <p className="text-sm sm:text-base text-gray-700 leading-relaxed">{activeBlog.body}</p>
-              <div className="pt-4 border-t border-gray-100 flex justify-end">
+              <p className="text-sm sm:text-base text-slate-700 leading-relaxed">{activeBlog.body}</p>
+              <div className="pt-4 border-t border-slate-100 flex justify-end">
                 <button
                   onClick={() => setActiveBlog(null)}
-                  className="px-5 py-2.5 rounded-xl bg-ink-950 text-white text-sm font-bold"
+                  className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#38AA4C] to-[#268B3C] text-white text-sm font-bold"
                 >
                   Close Article
                 </button>

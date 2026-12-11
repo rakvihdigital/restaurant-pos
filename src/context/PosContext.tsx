@@ -102,6 +102,7 @@ interface PosContextType {
   clearWaiterCall: (tableId: string) => void;
   mergeTables: (sourceTableId: string, targetTableId: string) => boolean;
   simulateAggregatorOrder: (platform: "Swiggy" | "Zomato") => Order;
+  upsertCustomer: (data: { name: string; phone: string; email?: string; orderTotal?: number }) => CustomerRecord;
 
   // Owner Back Office
   toggleMenuItemAvailability: (itemId: string) => void;
@@ -120,6 +121,7 @@ interface PosContextType {
   updateBrandOutletWebsite: (outletId: string, slug: string, customDomain: string) => void;
   updateBrandOutletTheme: (outletId: string, theme: BrandTheme) => void;
   toggleBrandOutletStatus: (outletId: string) => void;
+  markOutletInvoicePaid: (outletId: string, paymentMode?: string, paymentRef?: string) => void;
   toggleOutletAddon: (outletId: string, addon: string) => void;
   toggleOnboardingStep: (outletId: string, stepIndex: number) => void;
   addDemoLead: (lead: Omit<DemoLead, "id" | "status" | "createdAt">) => void;
@@ -374,10 +376,64 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
           });
         }
 
+        // Auto-sync customer into central CRM whenever name or phone is provided
+        let updatedCustomers = prev.customers;
+        const cleanName = (payload.customerName || "").trim();
+        const cleanPhone = (payload.customerPhone || "").trim();
+        const phoneDigits = cleanPhone.replace(/\D/g, "").slice(-10);
+        const hasRealCustomer =
+          phoneDigits.length >= 8 ||
+          (cleanName.length > 0 && cleanName.toLowerCase() !== "walk-in guest" && !cleanName.startsWith("Table "));
+
+        if (hasRealCustomer) {
+          const existingIdx = prev.customers.findIndex((c) => {
+            const cDigits = c.phone.replace(/\D/g, "").slice(-10);
+            if (phoneDigits.length >= 8 && cDigits === phoneDigits) return true;
+            if (!phoneDigits && cleanName && c.name.toLowerCase() === cleanName.toLowerCase()) return true;
+            return false;
+          });
+          const earnedPts = Math.max(10, Math.round(total / 20));
+
+          if (existingIdx >= 0) {
+            updatedCustomers = prev.customers.map((c, idx) => {
+              if (idx !== existingIdx) return c;
+              const nextSpent = c.totalSpent + total;
+              const nextTier: CustomerRecord["tier"] =
+                nextSpent >= 15000 ? "Platinum" : nextSpent >= 6000 ? "Gold" : "Silver";
+              return {
+                ...c,
+                name: cleanName || c.name,
+                phone: cleanPhone || c.phone,
+                visits: c.visits + 1,
+                totalSpent: nextSpent,
+                loyaltyPoints: c.loyaltyPoints + earnedPts,
+                tier: nextTier,
+                lastVisit: "Just now",
+              };
+            });
+          } else {
+            const nextTier: CustomerRecord["tier"] =
+              total >= 15000 ? "Platinum" : total >= 6000 ? "Gold" : "Silver";
+            const createdCustomer: CustomerRecord = {
+              id: `cust-${Date.now()}`,
+              name: cleanName || `Guest ${phoneDigits.slice(-4)}`,
+              phone: cleanPhone || "—",
+              email: "",
+              visits: 1,
+              totalSpent: total,
+              loyaltyPoints: earnedPts,
+              tier: nextTier,
+              lastVisit: "Just now",
+            };
+            updatedCustomers = [createdCustomer, ...prev.customers];
+          }
+        }
+
         return {
           ...prev,
           orders: [newOrder, ...prev.orders],
           tables: updatedTables,
+          customers: updatedCustomers,
           ownerAlerts: newAlerts.slice(0, 20),
           nextToken: prev.nextToken + 1,
         };
@@ -385,11 +441,89 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
 
       if (supabaseQueries.isEnabled() && !offlineMode) {
         supabaseQueries.insertOrder(newOrder).catch(() => {});
+        if (payload.customerPhone) {
+          supabaseQueries
+            .upsertCustomer({
+              outletId: selectedOutletId,
+              name: payload.customerName || "Guest",
+              phone: payload.customerPhone,
+              visits: 1,
+              totalSpent: total,
+              loyaltyPoints: Math.max(10, Math.round(total / 20)),
+              tier: total >= 6000 ? "Gold" : "Silver",
+            })
+            .catch(() => {});
+        }
       }
 
       return newOrder;
     },
     [selectedOutletId, offlineMode, state.nextToken]
+  );
+
+  const upsertCustomer = useCallback(
+    (data: { name: string; phone: string; email?: string; orderTotal?: number }): CustomerRecord => {
+      const cleanName = data.name.trim();
+      const cleanPhone = data.phone.trim();
+      const digits = cleanPhone.replace(/\D/g, "").slice(-10);
+      const addedSpend = data.orderTotal || 0;
+      const earnedPts = addedSpend > 0 ? Math.max(10, Math.round(addedSpend / 20)) : 0;
+
+      let result: CustomerRecord = {
+        id: `cust-${Date.now()}`,
+        name: cleanName,
+        phone: cleanPhone,
+        email: data.email || "",
+        visits: addedSpend > 0 ? 1 : 0,
+        totalSpent: addedSpend,
+        loyaltyPoints: earnedPts,
+        tier: addedSpend >= 15000 ? "Platinum" : addedSpend >= 6000 ? "Gold" : "Silver",
+        lastVisit: "Just now",
+      };
+
+      setState((prev) => {
+        const idx = prev.customers.findIndex(
+          (c) => digits.length >= 8 && c.phone.replace(/\D/g, "").slice(-10) === digits
+        );
+        if (idx >= 0) {
+          const existing = prev.customers[idx];
+          const nextSpent = existing.totalSpent + addedSpend;
+          const updated: CustomerRecord = {
+            ...existing,
+            name: cleanName || existing.name,
+            email: data.email || existing.email,
+            visits: existing.visits + (addedSpend > 0 ? 1 : 0),
+            totalSpent: nextSpent,
+            loyaltyPoints: existing.loyaltyPoints + earnedPts,
+            tier: nextSpent >= 15000 ? "Platinum" : nextSpent >= 6000 ? "Gold" : "Silver",
+            lastVisit: "Just now",
+          };
+          result = updated;
+          return {
+            ...prev,
+            customers: prev.customers.map((c, i) => (i === idx ? updated : c)),
+          };
+        }
+        return { ...prev, customers: [result, ...prev.customers] };
+      });
+
+      if (supabaseQueries.isEnabled()) {
+        supabaseQueries
+          .upsertCustomer({
+            outletId: selectedOutletId,
+            name: result.name,
+            phone: result.phone,
+            email: result.email,
+            visits: result.visits,
+            totalSpent: result.totalSpent,
+            loyaltyPoints: result.loyaltyPoints,
+            tier: result.tier,
+          })
+          .catch(() => {});
+      }
+      return result;
+    },
+    [selectedOutletId]
   );
 
   const appendItemsToOrder = useCallback((orderId: string, newItems: OrderItem[]) => {
@@ -893,6 +1027,31 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
+  const markOutletInvoicePaid = useCallback(
+    (outletId: string, paymentMode = "UPI / NEFT", paymentRef?: string) => {
+      setState((prev) => {
+        const target = prev.brandOutlets.find((b) => b.id === outletId);
+        const log: AuditLog = {
+          id: `al-${Date.now()}`,
+          actor: "Super Admin",
+          action: `Invoice Marked Paid (${paymentMode}${paymentRef ? ` · Ref: ${paymentRef}` : ""})`,
+          target: target ? `${target.brandName} — ${target.outletName}` : outletId,
+          timestamp: "Just now",
+        };
+        return {
+          ...prev,
+          brandOutlets: prev.brandOutlets.map((b) =>
+            b.id === outletId
+              ? { ...b, paymentStatus: "paid" as const, status: b.status === "suspended" ? "active" : b.status }
+              : b
+          ),
+          auditLogs: [log, ...prev.auditLogs],
+        };
+      });
+    },
+    []
+  );
+
   const toggleBrandOutletStatus = useCallback((outletId: string) => {
     setState((prev) => {
       const target = prev.brandOutlets.find((b) => b.id === outletId);
@@ -1059,6 +1218,7 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
         clearWaiterCall,
         mergeTables,
         simulateAggregatorOrder,
+        upsertCustomer,
         toggleMenuItemAvailability,
         addMenuItem,
         updateMenuItemPrice,
@@ -1073,6 +1233,7 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
         updateBrandOutletWebsite,
         updateBrandOutletTheme,
         toggleBrandOutletStatus,
+        markOutletInvoicePaid,
         toggleOutletAddon,
         toggleOnboardingStep,
         addDemoLead,

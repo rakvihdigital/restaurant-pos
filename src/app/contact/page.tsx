@@ -98,7 +98,7 @@ export default function ContactPage() {
                 </p>
                 <button
                   onClick={() => setSubmitted(false)}
-                  className="px-5 py-2.5 rounded-xl bg-ink-950 text-white text-sm font-bold"
+                  className="px-5 py-2.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-brand"
                 >
                   Submit Another Request
                 </button>

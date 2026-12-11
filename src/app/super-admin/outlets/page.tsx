@@ -167,8 +167,8 @@ export default function SuperAdminOutletsPage() {
                           o.paymentStatus === "paid"
                             ? "bg-emerald-50 text-emerald-700"
                             : o.paymentStatus === "due"
-                              ? "bg-amber-50 text-amber-700"
-                              : "bg-red-50 text-red-700"
+                              ? "bg-amber-50 text-amber-800"
+                              : "bg-orange-50 text-orange-800"
                         }`}
                       >
                         {o.paymentStatus.toUpperCase()} · ₹{o.annualFee.toLocaleString("en-IN")}
@@ -181,7 +181,7 @@ export default function SuperAdminOutletsPage() {
                             ? "bg-emerald-100 text-emerald-800"
                             : o.status === "trial"
                               ? "bg-sky-100 text-sky-800"
-                              : "bg-red-100 text-red-800"
+                              : "bg-slate-200 text-slate-700"
                         }`}
                       >
                         {o.status === "active" && <CheckCircle2 className="w-3.5 h-3.5" />}
@@ -192,7 +192,7 @@ export default function SuperAdminOutletsPage() {
                     <td className="py-3.5 px-4 text-right space-x-2 whitespace-nowrap">
                       <button
                         onClick={() => setInvoiceOutlet(o)}
-                        className="px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-bold text-ink-800"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#EFF8E2] hover:bg-[#E2F3CA] text-xs font-bold text-[#227D34]"
                       >
                         Invoice
                       </button>
@@ -200,8 +200,8 @@ export default function SuperAdminOutletsPage() {
                         onClick={() => toggleBrandOutletStatus(o.id)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                           o.status === "suspended"
-                            ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                            : "bg-red-50 hover:bg-red-100 text-red-700"
+                            ? "bg-brand-600 hover:bg-brand-700 text-white"
+                            : "bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200"
                         }`}
                       >
                         {o.status === "suspended" ? "Activate" : "Suspend"}
@@ -345,7 +345,7 @@ export default function SuperAdminOutletsPage() {
             </div>
             <button
               onClick={() => setInvoiceOutlet(null)}
-              className="w-full py-2.5 rounded-xl bg-ink-950 text-white text-sm font-bold"
+              className="w-full py-2.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold"
             >
               Close
             </button>

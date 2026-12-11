@@ -9,8 +9,8 @@
   }
 
   body {
-    background-color: #ffffff;
-    color: #0b0f19;
+    background-color: #f8fbfa;
+    color: #0f172a;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -25,11 +25,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d1d5db;
+  background: #cbd5e1;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
+  background: #94a3b8;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -40,11 +40,11 @@
   scrollbar-width: none;
 }
 
-/* Premium motion keyframes */
+/* High-Motion Luxury Keyframes */
 @keyframes fadeUp {
   0% {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(22px);
   }
   100% {
     opacity: 1;
@@ -55,20 +55,20 @@
 @keyframes floatSlow {
   0%,
   100% {
-    transform: translateY(0px);
+    transform: translateY(0px) rotate(0deg);
   }
   50% {
-    transform: translateY(-8px);
+    transform: translateY(-10px) rotate(0.6deg);
   }
 }
 
 @keyframes floatDelayed {
   0%,
   100% {
-    transform: translateY(0px);
+    transform: translateY(0px) rotate(0deg);
   }
   50% {
-    transform: translateY(8px);
+    transform: translateY(10px) rotate(-0.6deg);
   }
 }
 
@@ -81,52 +81,132 @@
   }
 }
 
-@keyframes pulseGlow {
+@keyframes auroraShift {
   0%,
   100% {
-    opacity: 0.45;
-    transform: scale(1);
+    transform: translate(0px, 0px) scale(1);
+    opacity: 0.55;
+  }
+  33% {
+    transform: translate(28px, -22px) scale(1.1);
+    opacity: 0.8;
+  }
+  66% {
+    transform: translate(-20px, 18px) scale(0.95);
+    opacity: 0.65;
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+@keyframes orbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes barPulse {
+  0%,
+  100% {
+    transform: scaleY(0.85);
   }
   50% {
+    transform: scaleY(1.06);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.9);
     opacity: 0.75;
-    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
   }
 }
 
 .animate-fade-up {
-  animation: fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-fade-up-1 {
-  animation: fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
 }
 
 .animate-fade-up-2 {
-  animation: fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+  animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
 }
 
 .animate-fade-up-3 {
-  animation: fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
+  animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
 }
 
 .animate-float-slow {
-  animation: floatSlow 5.5s ease-in-out infinite;
+  animation: floatSlow 5.2s ease-in-out infinite;
 }
 
 .animate-float-delayed {
-  animation: floatDelayed 6.5s ease-in-out infinite;
+  animation: floatDelayed 6s ease-in-out infinite;
 }
 
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marqueeScroll 28s linear infinite;
+  animation: marqueeScroll 26s linear infinite;
 }
 
 .animate-marquee:hover {
   animation-play-state: paused;
 }
 
-.animate-pulse-glow {
-  animation: pulseGlow 7s ease-in-out infinite;
+.animate-aurora {
+  animation: auroraShift 11s ease-in-out infinite;
+}
+
+.animate-aurora-slow {
+  animation: auroraShift 15s ease-in-out infinite reverse;
+}
+
+.animate-orbit {
+  animation: orbitSpin 28s linear infinite;
+}
+
+.animate-bar-pulse {
+  transform-origin: bottom;
+  animation: barPulse 2.8s ease-in-out infinite;
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  animation: shimmerSweep 3.4s ease-in-out infinite;
+  pointer-events: none;
 }

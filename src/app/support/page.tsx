@@ -126,19 +126,26 @@ export default function SupportCenterPage() {
       <MarketingHeader />
 
       {/* Search Hero */}
-      <div className="bg-ink-950 text-white py-10 sm:py-14 px-4">
+      <div
+        className="py-10 sm:py-14 px-4 border-b border-[#E2EFD6]"
+        style={{
+          background: "linear-gradient(135deg, #F3FBE7 0%, #FBFEF7 48%, #EEF8ED 100%)",
+        }}
+      >
         <div className="max-w-3xl mx-auto text-center space-y-4">
-          <span className="inline-flex px-3 py-1 rounded-full bg-brand-600/25 text-brand-300 text-xs font-extrabold">
+          <span className="inline-flex px-3.5 py-1.5 rounded-full bg-[#E8F6D5] text-[#227D34] text-xs font-extrabold">
             DinePulse Knowledge Base &amp; Ticket Desk
           </span>
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">How can we help your restaurant today?</h1>
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#16212E]">
+            How can we help your <span className="text-[#2E9240]">restaurant</span> today?
+          </h1>
           <div className="relative max-w-xl mx-auto">
-            <Search className="w-5 h-5 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
+            <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search GST billing, thermal printers, Swiggy sync, offline mode..."
-              className="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white text-ink-950 text-sm font-medium focus:outline-none shadow-elevated"
+              className="w-full pl-12 pr-4 py-3.5 rounded-full bg-white text-[#16212E] border border-[#DCEAD0] text-sm font-medium focus:outline-none focus:border-brand-500 shadow-soft"
             />
           </div>
         </div>
@@ -310,10 +317,10 @@ export default function SupportCenterPage() {
                   <button
                     key={t.id}
                     onClick={() => setSelectedTicketId(t.id)}
-                    className={`px-3 py-2 rounded-xl text-xs font-bold border whitespace-nowrap transition ${
+                    className={`px-3.5 py-2 rounded-full text-xs font-bold border whitespace-nowrap transition ${
                       selectedTicket?.id === t.id
-                        ? "bg-ink-950 text-white border-ink-950"
-                        : "bg-gray-50 text-gray-700 border-gray-200"
+                        ? "bg-brand-600 text-white border-brand-600 shadow-brand"
+                        : "bg-[#F2FAE6] text-[#247634] border-[#DCEAD0]"
                     }`}
                   >
                     {t.id} · {t.status}
@@ -368,7 +375,7 @@ export default function SupportCenterPage() {
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2.5 rounded-xl bg-ink-950 text-white text-sm font-bold inline-flex items-center gap-1.5"
+                  className="px-5 py-2.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold inline-flex items-center gap-1.5 shadow-brand"
                 >
                   <Send className="w-4 h-4" /> Send
                 </button>
@@ -401,7 +408,7 @@ export default function SupportCenterPage() {
             </ol>
             <button
               onClick={() => setActiveArticle(null)}
-              className="w-full py-2.5 rounded-xl bg-ink-950 text-white text-sm font-bold"
+              className="w-full py-2.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold"
             >
               Got It
             </button>

@@ -90,7 +90,7 @@ export default function OwnerMenuPage() {
                     <img src={m.image} alt={m.name} className="w-10 h-10 rounded-lg object-cover shrink-0" />
                     <div>
                       <p className="font-extrabold text-ink-950">{m.name}</p>
-                      <span className={`text-[10px] font-bold uppercase ${m.vegType === "veg" ? "text-emerald-600" : "text-red-600"}`}>
+                      <span className={`text-[10px] font-bold uppercase ${m.vegType === "veg" ? "text-emerald-600" : "text-amber-700"}`}>
                         ● {m.vegType}
                       </span>
                     </div>
@@ -104,10 +104,10 @@ export default function OwnerMenuPage() {
                   <td className="py-3 px-4 text-right">
                     <button
                       onClick={() => toggleMenuItemAvailability(m.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold ${
                         m.available
                           ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          : "bg-red-50 text-red-700 border border-red-200"
+                          : "bg-amber-50 text-amber-800 border border-amber-200"
                       }`}
                     >
                       {m.available ? "In Stock" : "Out of Stock"}

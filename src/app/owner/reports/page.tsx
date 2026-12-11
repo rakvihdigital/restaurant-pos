@@ -31,7 +31,7 @@ export default function OwnerReportsPage() {
         action={
           <button
             onClick={exportCsv}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ink-950 hover:bg-ink-800 text-white text-xs sm:text-sm font-bold transition"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-brand transition"
           >
             <Download className="w-4 h-4" /> Export CSV (Tally Ready)
           </button>

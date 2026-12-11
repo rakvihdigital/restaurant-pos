@@ -1,7 +1,9 @@
 {
-  "/kiosk/page": "app/kiosk/page.js",
-  "/pos/page": "app/pos/page.js",
-  "/r/[slug]/page": "app/r/[slug]/page.js",
-  "/owner/reports/page": "app/owner/reports/page.js",
-  "/owner/settings/page": "app/owner/settings/page.js"
+  "/login/page": "app/login/page.js",
+  "/page": "app/page.js",
+  "/outlets/page": "app/outlets/page.js",
+  "/integrations/page": "app/integrations/page.js",
+  "/super-admin/invoices/page": "app/super-admin/invoices/page.js",
+  "/super-admin/announcements/page": "app/super-admin/announcements/page.js",
+  "/super-admin/subscriptions/page": "app/super-admin/subscriptions/page.js"
 }

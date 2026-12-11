@@ -105,6 +105,39 @@ export const supabaseQueries = {
     });
   },
 
+  // --- CUSTOMERS & CRM ---
+  async fetchCustomers(outletId: string) {
+    return supabaseRest("customers", {
+      query: `outlet_id=eq.${outletId}&order=total_spent.desc`,
+    });
+  },
+
+  async upsertCustomer(customer: {
+    outletId: string;
+    name: string;
+    phone: string;
+    email?: string;
+    visits: number;
+    totalSpent: number;
+    loyaltyPoints: number;
+    tier: string;
+  }) {
+    return supabaseRest("customers", {
+      method: "POST",
+      body: {
+        outlet_id: customer.outletId,
+        name: customer.name,
+        phone: customer.phone,
+        email: customer.email || null,
+        visits: customer.visits,
+        total_spent: customer.totalSpent,
+        loyalty_points: customer.loyaltyPoints,
+        tier: customer.tier,
+        last_visit: new Date().toISOString(),
+      },
+    });
+  },
+
   // --- INVENTORY & WASTAGE ---
   async fetchInventory(outletId: string) {
     return supabaseRest("inventory_items", {

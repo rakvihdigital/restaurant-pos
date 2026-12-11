@@ -14,9 +14,10 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { AppTopbar } from "@/components/layout/AppTopbar";
+import { DevicePairingGate, PairedOutletBadge } from "@/components/auth/DevicePairingGate";
 import { Modal } from "@/components/ui/Modal";
 import { usePos } from "@/context/PosContext";
-import { KitchenStation } from "@/types/pos";
+import { BrandOutlet, KitchenStation } from "@/types/pos";
 
 const STATIONS: ("All Stations" | KitchenStation)[] = [
   "All Stations",
@@ -28,7 +29,9 @@ const STATIONS: ("All Stations" | KitchenStation)[] = [
 
 function playKitchenChime() {
   try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
     const osc = ctx.createOscillator();
@@ -48,6 +51,26 @@ function playKitchenChime() {
 }
 
 export default function KdsPage() {
+  return (
+    <DevicePairingGate
+      deviceKey="kds"
+      deviceLabel="Kitchen Display System (KDS)"
+      deviceSubtitle="Pair this kitchen display once to your restaurant outlet. Chefs receive live KOTs with zero daily login."
+    >
+      {(pairedOutlet, requestUnpair) => (
+        <KdsWorkspace pairedOutlet={pairedOutlet} requestUnpair={requestUnpair} />
+      )}
+    </DevicePairingGate>
+  );
+}
+
+function KdsWorkspace({
+  pairedOutlet,
+  requestUnpair,
+}: {
+  pairedOutlet: BrandOutlet;
+  requestUnpair: () => void;
+}) {
   const { orders, updateKotStatus, recallKot, toggleOrderItemPrepared } = usePos();
   const [station, setStation] = useState<"All Stations" | KitchenStation>("All Stations");
   const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "preparing" | "ready">("all");
@@ -68,7 +91,6 @@ export default function KdsPage() {
     [orders]
   );
 
-  // Chime when a new KOT arrives
   useEffect(() => {
     if (prevCountRef.current > 0 && allActiveKots.length > prevCountRef.current && soundEnabled) {
       playKitchenChime();
@@ -90,7 +112,6 @@ export default function KdsPage() {
     });
   }, [allActiveKots, station, statusFilter, typeFilter]);
 
-  // All-Day Item Batch Summary (unprepared items across active tickets)
   const allDayCounts = useMemo(() => {
     const map = new Map<string, { name: string; qty: number; station: string }>();
     for (const order of activeKots) {
@@ -114,20 +135,19 @@ export default function KdsPage() {
   const overdueCount = allActiveKots.filter((o) => Math.floor((now - o.createdAt) / 60000) >= 15).length;
 
   return (
-    <div className="min-h-screen bg-[#090D16] text-white flex flex-col">
+    <div className="min-h-screen bg-[#F7FCF4] text-[#16212E] flex flex-col">
       <AppTopbar
-        title="Kitchen Display System (KDS)"
-        subtitle="Live KOT & Station Expo"
+        title={`${pairedOutlet.brandName} KDS`}
+        subtitle={`${pairedOutlet.outletName} · Live KOT Expo`}
         badge={`${allActiveKots.length} LIVE`}
-        dark
         rightSlot={
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowAllDay((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold border transition ${
                 showAllDay
-                  ? "bg-brand-600/20 border-brand-500/60 text-brand-300"
-                  : "bg-white/5 border-white/10 text-gray-300"
+                  ? "bg-[#ECF9E6] border-[#B6E2A5] text-[#1E873C]"
+                  : "bg-white border-[#DCEAD5] text-[#5A6B62]"
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
@@ -135,7 +155,7 @@ export default function KdsPage() {
             </button>
             <button
               onClick={() => setRecallModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-bold text-gray-200 transition"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-[#F0F9E8] border border-[#DCEAD5] text-xs font-extrabold text-[#2C4736] transition"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Recall ({bumpedKots.length})</span>
@@ -143,22 +163,23 @@ export default function KdsPage() {
             <button
               onClick={() => setSoundEnabled((v) => !v)}
               title={soundEnabled ? "Mute KOT chime" : "Enable KOT chime"}
-              className={`p-2 rounded-lg border transition ${
+              className={`p-2 rounded-full border transition ${
                 soundEnabled
-                  ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
-                  : "bg-white/5 border-white/10 text-gray-400"
+                  ? "bg-[#E7F9EC] border-[#A7E6BA] text-[#1E873C]"
+                  : "bg-white border-[#DCEAD5] text-[#7C8E84]"
               }`}
             >
               {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
             </button>
+            <PairedOutletBadge outlet={pairedOutlet} onUnpair={requestUnpair} />
           </div>
         }
       />
 
       {/* Station + Status + Metrics Bar */}
-      <div className="border-b border-white/10 bg-ink-950/90 px-4 py-3 space-y-3">
+      <div className="border-b border-[#E3EFDC] bg-white/90 backdrop-blur px-4 py-3.5 space-y-3">
         <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-          {/* Station Tabs with live counts */}
+          {/* Station Tabs */}
           <div className="flex gap-2 overflow-x-auto no-scrollbar">
             {STATIONS.map((st) => {
               const count =
@@ -169,14 +190,20 @@ export default function KdsPage() {
                 <button
                   key={st}
                   onClick={() => setStation(st)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1.5 ${
+                  className={`px-4 py-2 rounded-full text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1.5 ${
                     station === st
-                      ? "bg-brand-600 text-white shadow-brand"
-                      : "bg-white/10 text-gray-300 hover:bg-white/15"
+                      ? "bg-gradient-to-r from-[#2E9240] to-[#43B856] text-white shadow-brand"
+                      : "bg-[#F0F9E8] text-[#247634] hover:bg-[#E2F4D5]"
                   }`}
                 >
                   <span>{st}</span>
-                  <span className="px-1.5 py-0.5 rounded bg-black/25 text-[10px]">{count}</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+                      station === st ? "bg-white/25 text-white" : "bg-white text-[#1E873C]"
+                    }`}
+                  >
+                    {count}
+                  </span>
                 </button>
               );
             })}
@@ -184,26 +211,28 @@ export default function KdsPage() {
 
           {/* Live Kitchen KPIs */}
           <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold">
-            <span className="px-2.5 py-1 rounded-lg bg-white/10 text-gray-200">New: {pendingCount}</span>
-            <span className="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300">Cooking: {cookingCount}</span>
-            <span className="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300">Ready: {readyCount}</span>
+            <span className="px-3 py-1.5 rounded-full bg-[#F3EEFF] text-[#5B3EE8]">New: {pendingCount}</span>
+            <span className="px-3 py-1.5 rounded-full bg-[#FFF4D6] text-[#92400E]">Cooking: {cookingCount}</span>
+            <span className="px-3 py-1.5 rounded-full bg-[#E7F9EC] text-[#1E873C]">Ready: {readyCount}</span>
             {overdueCount > 0 && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600 text-white animate-pulse">
-                <AlertTriangle className="w-3.5 h-3.5" /> Overdue: {overdueCount}
+              <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F59E0B] text-white animate-pulse">
+                <AlertTriangle className="w-3.5 h-3.5" /> Priority: {overdueCount}
               </span>
             )}
           </div>
         </div>
 
-        {/* Secondary Filters: Status + Order Type */}
+        {/* Secondary Filters */}
         <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap gap-1.5">
             {(["all", "pending", "preparing", "ready"] as const).map((sf) => (
               <button
                 key={sf}
                 onClick={() => setStatusFilter(sf)}
-                className={`px-3 py-1 rounded-lg font-bold capitalize transition ${
-                  statusFilter === sf ? "bg-white text-ink-950" : "bg-white/5 text-gray-400 hover:text-white"
+                className={`px-3 py-1 rounded-full font-bold capitalize transition ${
+                  statusFilter === sf
+                    ? "bg-[#1A3A2A] text-white"
+                    : "bg-[#F3F8F1] text-[#5A6B62] hover:bg-[#E6F2E0]"
                 }`}
               >
                 {sf === "all" ? "All Status" : sf}
@@ -215,8 +244,10 @@ export default function KdsPage() {
               <button
                 key={tf}
                 onClick={() => setTypeFilter(tf)}
-                className={`px-3 py-1 rounded-lg font-bold capitalize transition ${
-                  typeFilter === tf ? "bg-white text-ink-950" : "bg-white/5 text-gray-400 hover:text-white"
+                className={`px-3 py-1 rounded-full font-bold capitalize transition ${
+                  typeFilter === tf
+                    ? "bg-[#1A3A2A] text-white"
+                    : "bg-[#F3F8F1] text-[#5A6B62] hover:bg-[#E6F2E0]"
                 }`}
               >
                 {tf === "all" ? "All Channels" : tf}
@@ -228,17 +259,17 @@ export default function KdsPage() {
 
       {/* All-Day Batch Summary Strip */}
       {showAllDay && allDayCounts.length > 0 && (
-        <div className="border-b border-white/10 bg-[#0F1624] px-4 py-2.5">
-          <div className="max-w-[1600px] mx-auto flex items-center gap-3 overflow-x-auto no-scrollbar">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-brand-400 shrink-0">
+        <div className="border-b border-[#E3EFDC] bg-[#ECF9E6]/70 px-4 py-2.5">
+          <div className="max-w-[1600px] mx-auto flex items-center gap-2.5 overflow-x-auto no-scrollbar">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#1E873C] shrink-0">
               All-Day Pending:
             </span>
             {allDayCounts.map((item) => (
               <span
                 key={item.name}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/10 text-xs font-bold text-white whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#D4EBC8] text-xs font-bold text-[#16212E] whitespace-nowrap shrink-0 shadow-xs"
               >
-                <span className="text-amber-300 font-extrabold">{item.qty}×</span>
+                <span className="text-[#1E873C] font-extrabold">{item.qty}×</span>
                 <span>{item.name}</span>
               </span>
             ))}
@@ -250,9 +281,11 @@ export default function KdsPage() {
       <main className="flex-1 max-w-[1600px] w-full mx-auto p-4 sm:p-6">
         {activeKots.length === 0 ? (
           <div className="py-24 text-center space-y-3">
-            <ChefHat className="w-14 h-14 text-gray-600 mx-auto" />
-            <h2 className="text-xl font-extrabold text-gray-300">All Kitchen Orders Cleared!</h2>
-            <p className="text-sm text-gray-500">
+            <div className="w-16 h-16 rounded-full bg-[#E7F9EC] text-[#1E873C] flex items-center justify-center mx-auto">
+              <ChefHat className="w-8 h-8" />
+            </div>
+            <h2 className="text-xl font-extrabold text-[#16212E]">All Kitchen Orders Cleared!</h2>
+            <p className="text-sm text-[#64748B]">
               New KOTs from POS, Captain, QR, Storefront, or Kiosk will appear here automatically.
             </p>
           </div>
@@ -262,10 +295,17 @@ export default function KdsPage() {
               const elapsedMins = Math.max(1, Math.floor((now - order.createdAt) / 60000));
               const isOverdue = elapsedMins >= 15;
               const timerColor = isOverdue
-                ? "bg-red-600 text-white"
+                ? "bg-[#F59E0B] text-white"
                 : elapsedMins >= 10
-                  ? "bg-amber-500 text-ink-950"
-                  : "bg-emerald-600 text-white";
+                  ? "bg-[#FEF3C7] text-[#92400E]"
+                  : "bg-[#E7F9EC] text-[#1E873C]";
+
+              const headerBg =
+                order.kotStatus === "ready"
+                  ? "bg-[#E7F9EC]"
+                  : order.kotStatus === "preparing"
+                    ? "bg-[#FFF6DE]"
+                    : "bg-[#F3EEFF]";
 
               const visibleItems =
                 station === "All Stations"
@@ -278,45 +318,48 @@ export default function KdsPage() {
               return (
                 <div
                   key={order.id}
-                  className={`rounded-2xl border overflow-hidden flex flex-col justify-between bg-[#111827] transition ${
+                  className={`rounded-3xl border overflow-hidden flex flex-col justify-between bg-white shadow-soft transition ${
                     order.kotStatus === "ready"
-                      ? "border-emerald-500/80 ring-1 ring-emerald-500/40"
+                      ? "border-[#7EDB9B] ring-1 ring-[#7EDB9B]/50"
                       : isOverdue
-                        ? "border-red-500/80 ring-1 ring-red-500/30"
-                        : "border-white/15"
+                        ? "border-[#F59E0B] ring-1 ring-[#F59E0B]/40"
+                        : "border-[#E4F0DF]"
                   }`}
                 >
                   <div>
                     {/* Ticket Header */}
-                    <div className="p-4 border-b border-white/10 bg-white/5 space-y-2.5">
+                    <div className={`p-4 border-b border-[#EDF4EA] ${headerBg} space-y-2.5`}>
                       <div className="flex items-center justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="text-lg font-extrabold text-white">#{order.tokenNumber}</span>
-                            <span className="px-2 py-0.5 rounded bg-white/10 text-[10px] font-extrabold uppercase text-amber-300">
+                            <span className="text-lg font-extrabold text-[#16212E]">#{order.tokenNumber}</span>
+                            <span className="px-2.5 py-0.5 rounded-full bg-white/90 text-[10px] font-extrabold uppercase text-[#247634]">
                               {order.channel}
                             </span>
                           </div>
-                          <p className="text-xs text-gray-400 font-semibold mt-0.5">
-                            {order.tableNumber ? `Table ${order.tableNumber}` : order.type.toUpperCase()} · {order.orderNumber}
+                          <p className="text-xs text-[#5A6B62] font-semibold mt-0.5">
+                            {order.tableNumber ? `Table ${order.tableNumber}` : order.type.toUpperCase()} ·{" "}
+                            {order.orderNumber}
                           </p>
                         </div>
-                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-extrabold ${timerColor}`}>
+                        <span
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold ${timerColor}`}
+                        >
                           <Clock className="w-3.5 h-3.5" /> {elapsedMins}m
                         </span>
                       </div>
 
                       {/* Prep Progress Bar */}
                       <div className="space-y-1">
-                        <div className="flex justify-between text-[10px] font-bold text-gray-400">
+                        <div className="flex justify-between text-[10px] font-bold text-[#5A6B62]">
                           <span>Items Prepared</span>
                           <span>
                             {doneCount}/{visibleItems.length} ({pct}%)
                           </span>
                         </div>
-                        <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                        <div className="w-full h-1.5 rounded-full bg-white/80 overflow-hidden">
                           <div
-                            className="h-full bg-emerald-400 transition-all duration-300"
+                            className="h-full bg-[#2E9240] transition-all duration-300"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
@@ -324,51 +367,51 @@ export default function KdsPage() {
                     </div>
 
                     {/* Items */}
-                    <div className="p-4 space-y-2.5">
+                    <div className="p-4 space-y-2">
                       {visibleItems.map((it) => (
                         <button
                           key={it.id}
                           onClick={() => toggleOrderItemPrepared(order.id, it.id)}
-                          className={`w-full text-left p-2.5 rounded-xl border transition flex items-start justify-between gap-2 ${
+                          className={`w-full text-left p-2.5 rounded-2xl border transition flex items-start justify-between gap-2 ${
                             it.prepared
-                              ? "bg-emerald-500/15 border-emerald-500/40 line-through text-emerald-300"
-                              : "bg-white/5 border-white/10 hover:bg-white/10 text-white"
+                              ? "bg-[#E7F9EC] border-[#A7E6BA] line-through text-[#1E873C]"
+                              : "bg-[#F9FCF7] border-[#E8F2E4] hover:bg-[#F0F9E8] text-[#16212E]"
                           }`}
                         >
                           <div>
                             <p className="text-sm font-extrabold flex items-center gap-1.5">
                               <span
                                 className={`w-2 h-2 rounded-full shrink-0 ${
-                                  it.vegType === "veg" ? "bg-emerald-400" : "bg-red-400"
+                                  it.vegType === "veg" ? "bg-[#1EA84B]" : "bg-[#C47D0E]"
                                 }`}
                               />
-                              <span className="text-brand-400">{it.quantity}×</span>
+                              <span className="text-[#1E873C]">{it.quantity}×</span>
                               <span>{it.name}</span>
                             </p>
                             {(it.variantName || it.addonNames?.length) && (
-                              <p className="text-[11px] text-sky-300 font-semibold mt-0.5">
+                              <p className="text-[11px] text-[#5B3EE8] font-semibold mt-0.5">
                                 {[it.variantName, ...(it.addonNames || [])].filter(Boolean).join(" · ")}
                               </p>
                             )}
                             {it.notes && (
-                              <p className="text-xs text-amber-300 font-bold mt-1 bg-amber-500/15 px-2 py-0.5 rounded inline-block">
+                              <p className="text-xs text-[#92400E] font-bold mt-1 bg-[#FFF4D6] px-2 py-0.5 rounded-lg inline-block">
                                 Note: {it.notes}
                               </p>
                             )}
-                            <p className="text-[10px] text-gray-400 mt-1">{it.station}</p>
+                            <p className="text-[10px] text-[#7C8E84] mt-1">{it.station}</p>
                           </div>
-                          {it.prepared && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />}
+                          {it.prepared && <CheckCircle2 className="w-4 h-4 text-[#1EA84B] shrink-0 mt-0.5" />}
                         </button>
                       ))}
                     </div>
                   </div>
 
                   {/* Action Footer */}
-                  <div className="p-3 border-t border-white/10 bg-black/20 grid grid-cols-2 gap-2">
+                  <div className="p-3.5 border-t border-[#EDF4EA] bg-[#FAFDFA]">
                     {order.kotStatus === "pending" && (
                       <button
                         onClick={() => updateKotStatus(order.id, "preparing")}
-                        className="col-span-2 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-ink-950 text-xs font-extrabold inline-flex items-center justify-center gap-1.5"
+                        className="w-full py-2.5 rounded-full bg-[#F59E0B] hover:bg-[#D97706] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition"
                       >
                         <Flame className="w-4 h-4" /> Start Preparing
                       </button>
@@ -376,7 +419,7 @@ export default function KdsPage() {
                     {order.kotStatus === "preparing" && (
                       <button
                         onClick={() => updateKotStatus(order.id, "ready")}
-                        className="col-span-2 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-ink-950 text-xs font-extrabold inline-flex items-center justify-center gap-1.5"
+                        className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#2E9240] to-[#43B856] hover:brightness-105 text-white text-xs font-extrabold shadow-brand inline-flex items-center justify-center gap-1.5 transition"
                       >
                         <CheckCircle2 className="w-4 h-4" /> Mark Ready (Push to Token TV)
                       </button>
@@ -384,7 +427,7 @@ export default function KdsPage() {
                     {order.kotStatus === "ready" && (
                       <button
                         onClick={() => updateKotStatus(order.id, "bumped")}
-                        className="col-span-2 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5"
+                        className="w-full py-2.5 rounded-full bg-[#EFEAFF] hover:bg-[#6D4AFF] text-[#5B3EE8] hover:text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition"
                       >
                         <ArrowRightCircle className="w-4 h-4" /> Bump / Handed Over
                       </button>
@@ -401,18 +444,18 @@ export default function KdsPage() {
       <Modal open={recallModalOpen} onClose={() => setRecallModalOpen(false)} title="Recall Bumped KOTs">
         <div className="space-y-3">
           {bumpedKots.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-6">No bumped KOT tickets to recall.</p>
+            <p className="text-sm text-[#64748B] text-center py-6">No bumped KOT tickets to recall.</p>
           ) : (
             bumpedKots.map((o) => (
               <div
                 key={o.id}
-                className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-3"
+                className="p-3.5 rounded-2xl bg-[#F7FCF4] border border-[#DCEAD5] flex items-center justify-between gap-3"
               >
                 <div>
-                  <p className="text-sm font-extrabold text-ink-950">
+                  <p className="text-sm font-extrabold text-[#16212E]">
                     Token #{o.tokenNumber} · {o.tableNumber ? `Table ${o.tableNumber}` : o.channel}
                   </p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-[#64748B]">
                     {o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}
                   </p>
                 </div>
@@ -421,7 +464,7 @@ export default function KdsPage() {
                     recallKot(o.id);
                     setRecallModalOpen(false);
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold shrink-0"
+                  className="px-4 py-1.5 rounded-full bg-[#2E9240] hover:bg-[#237432] text-white text-xs font-extrabold shrink-0"
                 >
                   Recall
                 </button>

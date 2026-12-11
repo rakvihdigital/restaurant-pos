@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import {
   BarChart3,
   UtensilsCrossed,
@@ -11,6 +12,7 @@ import {
   FileSpreadsheet,
   HeartHandshake,
   Settings,
+  LayoutGrid,
 } from "lucide-react";
 import { AdminSidebar, SidebarNavGroup } from "@/components/layout/AdminSidebar";
 import { usePos } from "@/context/PosContext";
@@ -54,9 +56,18 @@ export default function OwnerPortalLayout({ children }: { children: React.ReactN
       userName={`${currentBrandOutlet?.brandName || "Brand"} Admin`}
       userRole={`${currentBrandOutlet?.plan || "Enterprise"} · ${currentBrandOutlet?.city || "India"}`}
       headerRight={
-        <span className="px-3 py-1.5 rounded-xl bg-gray-100 border border-gray-200 text-xs font-extrabold text-ink-900">
-          {currentBrandOutlet?.outletName} · {currentBrandOutlet?.city}
-        </span>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/portal"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-xs font-extrabold text-brand-700 transition"
+          >
+            <LayoutGrid className="w-3.5 h-3.5" />
+            <span>All 9 Portals</span>
+          </Link>
+          <span className="hidden sm:inline-block px-3 py-1.5 rounded-xl bg-gray-100 border border-gray-200 text-xs font-extrabold text-ink-900">
+            {currentBrandOutlet?.outletName} · {currentBrandOutlet?.city}
+          </span>
+        </div>
       }
     >
       {children}

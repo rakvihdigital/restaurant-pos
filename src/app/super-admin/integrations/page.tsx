@@ -43,7 +43,7 @@ export default function SuperAdminIntegrationsPage() {
         action={
           <button
             onClick={runHealthCheck}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold transition"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-brand transition"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${checking ? "animate-spin" : ""}`} />
             <span>{checking ? "Checking..." : "Run Health Check"}</span>

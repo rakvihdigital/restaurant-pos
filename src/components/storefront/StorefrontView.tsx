@@ -50,7 +50,7 @@ export function StorefrontView({ outlet, requestedSlug }: StorefrontViewProps) {
         <AppTopbar title="Online Ordering Storefront" badge="NOT FOUND" />
         <main className="flex-1 flex items-center justify-center p-6">
           <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-gray-200 shadow-soft text-center space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
               <ShieldAlert className="w-6 h-6" />
             </div>
             <h1 className="text-xl font-extrabold text-ink-950">Restaurant Website Not Found</h1>
@@ -206,7 +206,10 @@ export function StorefrontView({ outlet, requestedSlug }: StorefrontViewProps) {
       />
 
       {/* Branded Theme Hero */}
-      <section className={`${theme.heroBg} text-white relative overflow-hidden`}>
+      <section
+        style={{ background: theme.heroGradient }}
+        className={`${theme.heroBg} text-white relative overflow-hidden`}
+      >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           <div className="md:col-span-7 space-y-4">
             <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold ${theme.badgeBg}`}>
@@ -294,8 +297,8 @@ export function StorefrontView({ outlet, requestedSlug }: StorefrontViewProps) {
           <div className="flex gap-2 overflow-x-auto no-scrollbar">
             <button
               onClick={() => setSelectedCat("all")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${
-                selectedCat === "all" ? "bg-ink-950 text-white" : "bg-white border border-gray-200 text-gray-700"
+              className={`px-4 py-2 rounded-full text-xs font-extrabold whitespace-nowrap transition ${
+                selectedCat === "all" ? "bg-[#2E9240] text-white shadow-brand" : "bg-white border border-[#DCEAD5] text-[#2C4736]"
               }`}
             >
               All Dishes ({outletMenu.filter((m) => m.available).length})
@@ -304,8 +307,8 @@ export function StorefrontView({ outlet, requestedSlug }: StorefrontViewProps) {
               <button
                 key={c.id}
                 onClick={() => setSelectedCat(c.id)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${
-                  selectedCat === c.id ? "bg-ink-950 text-white" : "bg-white border border-gray-200 text-gray-700"
+                className={`px-4 py-2 rounded-full text-xs font-extrabold whitespace-nowrap transition ${
+                  selectedCat === c.id ? "bg-[#2E9240] text-white shadow-brand" : "bg-white border border-[#DCEAD5] text-[#2C4736]"
                 }`}
               >
                 {c.name}
@@ -335,7 +338,7 @@ export function StorefrontView({ outlet, requestedSlug }: StorefrontViewProps) {
                   <div className="relative h-44">
                     <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                     {item.bestseller && (
-                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-ink-950/85 text-amber-300 text-[10px] font-extrabold uppercase">
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#1A3A2A]/90 text-[#FDE047] text-[10px] font-extrabold uppercase">
                         ★ Bestseller
                       </span>
                     )}
@@ -343,7 +346,7 @@ export function StorefrontView({ outlet, requestedSlug }: StorefrontViewProps) {
                   <div className="p-4">
                     <span
                       className={`text-[10px] font-extrabold uppercase ${
-                        item.vegType === "veg" ? "text-emerald-600" : "text-red-600"
+                        item.vegType === "veg" ? "text-emerald-600" : "text-amber-700"
                       }`}
                     >
                       ● {item.vegType}
@@ -412,7 +415,7 @@ export function StorefrontView({ outlet, requestedSlug }: StorefrontViewProps) {
                         const found = coupons.find((c) => c.code.toLowerCase() === promoCode.trim().toLowerCase());
                         if (found) setDiscountPct(found.type === "percent" ? found.value : 15);
                       }}
-                      className="px-4 py-2 rounded-xl bg-ink-950 text-white text-xs font-bold"
+                      className="px-4 py-2 rounded-full bg-[#2E9240] hover:bg-[#237432] text-white text-xs font-extrabold"
                     >
                       Apply
                     </button>

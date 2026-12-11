@@ -40,7 +40,7 @@ export default function SuperAdminTicketsPage() {
                       ? "bg-emerald-100 text-emerald-700"
                       : t.status === "In Progress"
                         ? "bg-amber-100 text-amber-800"
-                        : "bg-red-100 text-red-700"
+                        : "bg-amber-100 text-amber-800"
                   }`}
                 >
                   {t.status}

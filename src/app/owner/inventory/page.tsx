@@ -32,14 +32,14 @@ export default function OwnerInventoryPage() {
                 <div
                   key={inv.id}
                   className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                    low ? "bg-red-50/50 border-red-200" : "bg-gray-50/50 border-gray-200/70"
+                    low ? "bg-amber-50/70 border-amber-200" : "bg-[#F9FCF6] border-[#E4F0DA]"
                   }`}
                 >
                   <div>
                     <div className="flex items-center gap-2">
                       <p className="font-extrabold text-sm text-ink-950">{inv.name}</p>
                       {low && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-extrabold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">
                           <AlertTriangle className="w-3 h-3" /> LOW STOCK
                         </span>
                       )}
@@ -60,7 +60,7 @@ export default function OwnerInventoryPage() {
                     </button>
                     <button
                       onClick={() => adjustInventory(inv.id, 5)}
-                      className="px-3 h-8 rounded-lg bg-ink-950 text-white text-xs font-bold hover:bg-ink-800"
+                      className="px-3 h-8 rounded-lg bg-brand-600 text-white text-xs font-bold hover:bg-brand-700"
                     >
                       +5 Restock
                     </button>
@@ -116,7 +116,7 @@ export default function OwnerInventoryPage() {
               <div key={w.id} className="p-3 rounded-xl border border-gray-100 text-xs">
                 <div className="flex justify-between font-bold text-ink-950">
                   <span>{w.itemName}</span>
-                  <span className="text-red-600">-₹{w.costImpact}</span>
+                  <span className="text-amber-700">-₹{w.costImpact}</span>
                 </div>
                 <p className="text-gray-500">
                   {w.quantity} {w.unit} · {w.reason} · {w.date}

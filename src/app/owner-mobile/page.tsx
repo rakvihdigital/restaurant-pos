@@ -31,10 +31,10 @@ export default function OwnerMobileAppPage() {
     <div className="bg-gray-50 min-h-[680px] flex flex-col justify-between">
       <div>
         {/* Mobile App Header */}
-        <div className="bg-ink-950 text-white px-5 pt-5 pb-6 rounded-b-3xl">
+        <div className="bg-gradient-to-br from-[#237432] via-[#2E9240] to-[#43B856] text-white px-5 pt-5 pb-6 rounded-b-3xl">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-brand-400">Owner Mobile PWA</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#FDE047]">Owner Mobile PWA</p>
               <h1 className="text-lg font-extrabold">Spice Route Hospitality</h1>
             </div>
             <div className="relative p-2 rounded-xl bg-white/10">
@@ -100,7 +100,7 @@ export default function OwnerMobileAppPage() {
                   <div key={a.id} className="flex items-start gap-2.5 p-2.5 rounded-xl bg-gray-50">
                     <AlertTriangle
                       className={`w-4 h-4 shrink-0 mt-0.5 ${
-                        a.severity === "critical" ? "text-red-600" : "text-amber-500"
+                        a.severity === "critical" ? "text-amber-600" : "text-emerald-600"
                       }`}
                     />
                     <div className="min-w-0">
@@ -160,7 +160,7 @@ export default function OwnerMobileAppPage() {
               </div>
               <Link
                 href="/owner"
-                className="mt-3 w-full py-2.5 rounded-xl bg-ink-950 text-white text-center font-bold flex items-center justify-center gap-1.5"
+                className="mt-3 w-full py-2.5 rounded-full bg-gradient-to-r from-[#2E9240] to-[#43B856] text-white text-center font-extrabold flex items-center justify-center gap-1.5 shadow-brand"
               >
                 Open Full Owner Portal <ArrowRight className="w-3.5 h-3.5" />
               </Link>

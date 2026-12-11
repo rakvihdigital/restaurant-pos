@@ -3,9 +3,31 @@
 import React, { useState } from "react";
 import { Volume2, VolumeX, Bike, CheckCircle2, Clock, Sparkles } from "lucide-react";
 import { AppTopbar } from "@/components/layout/AppTopbar";
+import { DevicePairingGate, PairedOutletBadge } from "@/components/auth/DevicePairingGate";
 import { usePos } from "@/context/PosContext";
+import { BrandOutlet } from "@/types/pos";
 
 export default function TokenDisplayPage() {
+  return (
+    <DevicePairingGate
+      deviceKey="token"
+      deviceLabel="Token & Rider Display TV"
+      deviceSubtitle="Pair this lobby TV screen once to your restaurant outlet. Runs unattended all day with live token announcements."
+    >
+      {(pairedOutlet, requestUnpair) => (
+        <TokenDisplayWorkspace pairedOutlet={pairedOutlet} requestUnpair={requestUnpair} />
+      )}
+    </DevicePairingGate>
+  );
+}
+
+function TokenDisplayWorkspace({
+  pairedOutlet,
+  requestUnpair,
+}: {
+  pairedOutlet: BrandOutlet;
+  requestUnpair: () => void;
+}) {
   const { orders, verifyRiderOtp } = usePos();
   const [soundOn, setSoundOn] = useState(true);
   const [otpInputs, setOtpInputs] = useState<Record<string, string>>({});
@@ -31,17 +53,21 @@ export default function TokenDisplayPage() {
   return (
     <div className="min-h-screen bg-[#070B14] text-white flex flex-col">
       <AppTopbar
-        title="Token & Rider Display TV"
+        title={`${pairedOutlet.brandName} Token TV`}
+        subtitle={pairedOutlet.outletName}
         badge="TV SCREEN"
         dark
         rightSlot={
-          <button
-            onClick={() => setSoundOn((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 text-xs font-bold"
-          >
-            {soundOn ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-gray-400" />}
-            <span className="hidden sm:inline">{soundOn ? "Chime On" : "Muted"}</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setSoundOn((v) => !v)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 text-xs font-bold"
+            >
+              {soundOn ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-gray-400" />}
+              <span className="hidden sm:inline">{soundOn ? "Chime On" : "Muted"}</span>
+            </button>
+            <PairedOutletBadge outlet={pairedOutlet} onUnpair={requestUnpair} />
+          </div>
         }
       />
 

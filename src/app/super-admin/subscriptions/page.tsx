@@ -49,12 +49,12 @@ export default function SuperAdminSubscriptionsPage() {
                 </p>
               </div>
               <span
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold uppercase ${
+                className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase ${
                   o.paymentStatus === "paid"
                     ? "bg-emerald-50 text-emerald-700"
                     : o.paymentStatus === "due"
-                      ? "bg-amber-50 text-amber-700"
-                      : "bg-red-50 text-red-700"
+                      ? "bg-amber-50 text-amber-800"
+                      : "bg-orange-50 text-orange-800"
                 }`}
               >
                 {o.paymentStatus}

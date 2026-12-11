@@ -55,15 +55,22 @@ export default function FeaturesPage() {
     <div className="min-h-screen flex flex-col bg-white">
       <MarketingHeader />
 
-      <section className="bg-ink-950 text-white py-16 sm:py-20">
+      <section
+        className="py-16 sm:py-20 border-b border-[#E2EFD6]"
+        style={{
+          background:
+            "linear-gradient(135deg, #F3FBE7 0%, #FBFEF7 48%, #EEF8ED 100%)",
+        }}
+      >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-4">
-          <span className="inline-flex px-3 py-1 rounded-full bg-brand-600/25 text-brand-300 text-xs font-extrabold uppercase tracking-wider">
+          <span className="inline-flex px-3.5 py-1.5 rounded-full bg-[#E8F6D5] text-[#227D34] text-xs font-extrabold uppercase tracking-wider">
             Platform Capabilities
           </span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
-            One complete OS for every corner of your restaurant.
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#16212E]">
+            One complete OS for every corner of your{" "}
+            <span className="text-[#2E9240]">restaurant.</span>
           </h1>
-          <p className="text-gray-300 text-sm sm:text-base max-w-2xl mx-auto">
+          <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto">
             From 3-second billing and offline sync to recipe inventory, KDS, and direct online ordering — engineered for Indian hospitality.
           </p>
         </div>

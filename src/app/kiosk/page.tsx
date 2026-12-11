@@ -13,12 +13,34 @@ import {
   Timer,
 } from "lucide-react";
 import { AppTopbar } from "@/components/layout/AppTopbar";
+import { DevicePairingGate, PairedOutletBadge } from "@/components/auth/DevicePairingGate";
 import { Modal } from "@/components/ui/Modal";
 import { usePos } from "@/context/PosContext";
-import { MenuItem, Order, OrderItem, OrderType } from "@/types/pos";
+import { BrandOutlet, MenuItem, Order, OrderItem, OrderType } from "@/types/pos";
 
 export default function SelfOrderKioskPage() {
-  const { categories, menuItems, createOrder, currentBrandOutlet } = usePos();
+  return (
+    <DevicePairingGate
+      deviceKey="kiosk"
+      deviceLabel="Self-Order Touch Kiosk"
+      deviceSubtitle="Pair this kiosk tablet once to a restaurant outlet. Guests order freely with zero login; exiting kiosk mode requires a Manager PIN."
+      requireManagerPinOnExit
+    >
+      {(pairedOutlet, requestUnpair) => (
+        <KioskWorkspace pairedOutlet={pairedOutlet} requestUnpair={requestUnpair} />
+      )}
+    </DevicePairingGate>
+  );
+}
+
+function KioskWorkspace({
+  pairedOutlet,
+  requestUnpair,
+}: {
+  pairedOutlet: BrandOutlet;
+  requestUnpair: () => void;
+}) {
+  const { categories, menuItems, createOrder } = usePos();
 
   const [step, setStep] = useState<"welcome" | "menu" | "pay" | "done">("welcome");
   const [orderType, setOrderType] = useState<OrderType>("takeaway");
@@ -32,7 +54,6 @@ export default function SelfOrderKioskPage() {
   const [selectedVariantId, setSelectedVariantId] = useState("");
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
 
-  // Auto-reset countdown on Token Confirmation screen
   useEffect(() => {
     if (step !== "done") return;
     setResetSeconds(15);
@@ -138,53 +159,74 @@ export default function SelfOrderKioskPage() {
     setStep("done");
   };
 
-  const brandName = currentBrandOutlet?.brandName || "Spice Route";
+  const brandName = pairedOutlet.brandName;
 
   return (
-    <div className="min-h-screen bg-ink-950 text-white flex flex-col">
-      <AppTopbar title={`${brandName} Self-Order Kiosk`} badge="TOUCHSCREEN" dark />
+    <div
+      className="min-h-screen text-[#16212E] flex flex-col"
+      style={{
+        background: "linear-gradient(135deg, #F3FBE7 0%, #FBFEF7 50%, #EEF8EC 100%)",
+      }}
+    >
+      <AppTopbar
+        title={`${brandName} Self-Order Kiosk`}
+        subtitle={pairedOutlet.outletName}
+        badge="TOUCHSCREEN"
+        rightSlot={
+          <PairedOutletBadge
+            outlet={pairedOutlet}
+            onUnpair={requestUnpair}
+            label="Manager Exit (PIN)"
+          />
+        }
+      />
 
-      {/* STEP 1: WELCOME ATTRACT SCREEN */}
+      {/* STEP 1: BRIGHT PASTEL WELCOME ATTRACT SCREEN */}
       {step === "welcome" && (
-        <main className="flex-1 flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
-          <div className="max-w-xl space-y-8 relative z-10">
-            <div className="w-20 h-20 rounded-3xl bg-brand-600 flex items-center justify-center mx-auto shadow-brand">
+        <main className="flex-1 flex flex-col items-center justify-center p-5 sm:p-8 text-center relative overflow-hidden">
+          <div className="max-w-xl w-full space-y-7 relative z-10">
+            <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#43B856] to-[#268B3C] flex items-center justify-center mx-auto shadow-brand">
               <UtensilsCrossed className="w-10 h-10 text-white" />
             </div>
-            <div className="space-y-3">
-              <p className="text-xs font-extrabold uppercase tracking-widest text-brand-400">
+            <div className="space-y-2.5">
+              <span className="inline-flex px-3.5 py-1 rounded-full bg-[#E8F6D5] text-[#1E873C] text-xs font-extrabold uppercase tracking-widest">
                 {brandName} Express Kiosk
-              </p>
-              <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-                Skip the Queue. Order &amp; Pay in Seconds.
+              </span>
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-[#16212E]">
+                Skip the Queue. Order &amp; Pay in{" "}
+                <span className="text-[#2E9240]">Seconds.</span>
               </h1>
-              <p className="text-gray-400 text-sm sm:text-base">
+              <p className="text-[#546B5D] text-sm sm:text-base">
                 Tap where you&apos;d like to eat to begin your self-service order.
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <button
                 onClick={() => {
                   setOrderType("dine-in");
                   setStep("menu");
                 }}
-                className="p-7 rounded-3xl bg-white text-ink-950 hover:bg-brand-50 transition shadow-elevated space-y-2"
+                className="p-6 sm:p-7 rounded-3xl bg-white border-2 border-[#DCEAD0] hover:border-[#38AA4C] text-[#16212E] transition shadow-soft hover:shadow-elevated space-y-2"
               >
-                <UtensilsCrossed className="w-10 h-10 text-brand-600 mx-auto" />
+                <div className="w-14 h-14 rounded-2xl bg-[#ECF9E6] text-[#1E873C] flex items-center justify-center mx-auto">
+                  <UtensilsCrossed className="w-7 h-7" />
+                </div>
                 <p className="text-xl font-extrabold">Eat Here</p>
-                <p className="text-xs text-gray-500 font-semibold">Dine-In Tray · ₹0 Packaging</p>
+                <p className="text-xs text-[#64786C] font-semibold">Dine-In Tray · ₹0 Packaging</p>
               </button>
               <button
                 onClick={() => {
                   setOrderType("takeaway");
                   setStep("menu");
                 }}
-                className="p-7 rounded-3xl bg-brand-600 text-white hover:bg-brand-700 transition shadow-brand space-y-2"
+                className="p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-[#38AA4C] to-[#268B3C] text-white hover:brightness-105 transition shadow-brand space-y-2"
               >
-                <ShoppingBag className="w-10 h-10 text-white mx-auto" />
+                <div className="w-14 h-14 rounded-2xl bg-white/20 text-white flex items-center justify-center mx-auto">
+                  <ShoppingBag className="w-7 h-7" />
+                </div>
                 <p className="text-xl font-extrabold">Take Away</p>
-                <p className="text-xs text-brand-100 font-semibold">Packed to Go · +₹15 Pack</p>
+                <p className="text-xs text-emerald-50 font-semibold">Packed to Go · +₹15 Pack</p>
               </button>
             </div>
           </div>
@@ -193,22 +235,22 @@ export default function SelfOrderKioskPage() {
 
       {/* STEP 2: TOUCH MENU */}
       {step === "menu" && (
-        <main className="flex-1 bg-gray-50 text-ink-950 flex flex-col">
+        <main className="flex-1 flex flex-col">
           <div className="max-w-6xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-5 pb-28">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span className="text-xs font-extrabold uppercase text-brand-600">
+                <span className="text-xs font-extrabold uppercase text-[#1E873C]">
                   {orderType === "dine-in" ? "Eat Here (Dine-In)" : "Take Away (+₹15 Packaging)"}
                 </span>
-                <h2 className="text-2xl font-extrabold">Tap Dishes to Add</h2>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-[#16212E]">Tap Dishes to Add</h2>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setVegOnly((v) => !v)}
-                  className={`px-4 py-2 rounded-xl text-xs font-extrabold border transition ${
+                  className={`px-4 py-2 rounded-full text-xs font-extrabold border transition ${
                     vegOnly
-                      ? "bg-emerald-50 border-emerald-500 text-emerald-700"
-                      : "bg-white border-gray-200 text-gray-700"
+                      ? "bg-[#E8F8EC] border-[#38AA4C] text-[#1E873C]"
+                      : "bg-white border-[#DCEAD0] text-[#4A5C52]"
                   }`}
                 >
                   ● Pure Veg Only
@@ -218,18 +260,20 @@ export default function SelfOrderKioskPage() {
                     setStep("welcome");
                     setCart([]);
                   }}
-                  className="px-4 py-2 rounded-xl bg-gray-200 text-xs font-bold text-ink-900"
+                  className="px-4 py-2 rounded-full bg-white border border-[#DCEAD0] hover:bg-[#ECF9E6] text-xs font-bold text-[#1A3A2A]"
                 >
                   Start Over
                 </button>
               </div>
             </div>
 
-            <div className="flex gap-2 overflow-x-auto no-scrollbar">
+            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
               <button
                 onClick={() => setSelectedCat("all")}
-                className={`px-5 py-3 rounded-2xl text-sm font-extrabold whitespace-nowrap ${
-                  selectedCat === "all" ? "bg-brand-600 text-white shadow-brand" : "bg-white border border-gray-200"
+                className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold whitespace-nowrap transition ${
+                  selectedCat === "all"
+                    ? "bg-gradient-to-r from-[#38AA4C] to-[#268B3C] text-white shadow-brand"
+                    : "bg-white border border-[#E2F0D9] text-[#4A5C52] hover:bg-[#ECF9E6]"
                 }`}
               >
                 Popular All
@@ -238,8 +282,10 @@ export default function SelfOrderKioskPage() {
                 <button
                   key={c.id}
                   onClick={() => setSelectedCat(c.id)}
-                  className={`px-5 py-3 rounded-2xl text-sm font-extrabold whitespace-nowrap ${
-                    selectedCat === c.id ? "bg-brand-600 text-white shadow-brand" : "bg-white border border-gray-200"
+                  className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold whitespace-nowrap transition ${
+                    selectedCat === c.id
+                      ? "bg-gradient-to-r from-[#38AA4C] to-[#268B3C] text-white shadow-brand"
+                      : "bg-white border border-[#E2F0D9] text-[#4A5C52] hover:bg-[#ECF9E6]"
                   }`}
                 >
                   {c.name}
@@ -247,7 +293,7 @@ export default function SelfOrderKioskPage() {
               ))}
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {filtered.map((item) => {
                 const matchingItems = cart.filter((c) => c.menuItemId === item.id);
                 const totalQty = matchingItems.reduce((s, c) => s + c.quantity, 0);
@@ -257,42 +303,46 @@ export default function SelfOrderKioskPage() {
                 return (
                   <div
                     key={item.id}
-                    className="bg-white rounded-3xl overflow-hidden border border-gray-200 shadow-soft flex flex-col justify-between"
+                    className="bg-white rounded-3xl overflow-hidden border border-[#E6F1DF] shadow-soft hover:shadow-elevated transition flex flex-col justify-between"
                   >
                     <div>
                       <div className="relative">
                         <img src={item.image} alt={item.name} className="w-full h-36 object-cover" />
                         <span
-                          className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-white/95 ${
-                            item.vegType === "veg" ? "text-emerald-700" : "text-red-600"
+                          className={`absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-white/95 shadow-xs ${
+                            item.vegType === "veg" ? "text-[#1E873C]" : "text-[#C47D0E]"
                           }`}
                         >
                           ● {item.vegType}
                         </span>
                       </div>
                       <div className="p-3.5">
-                        <p className="text-sm sm:text-base font-extrabold text-ink-950 leading-tight">{item.name}</p>
-                        <p className="text-base font-extrabold text-brand-600 mt-1">
+                        <p className="text-sm sm:text-base font-extrabold text-[#16212E] leading-tight">
+                          {item.name}
+                        </p>
+                        <p className="text-base font-extrabold text-[#1E873C] mt-1">
                           ₹{item.price}
                           {isCustomizable && (
-                            <span className="text-[10px] font-bold text-gray-400 ml-1.5">Customizable</span>
+                            <span className="text-[10px] font-bold text-[#7A9183] ml-1.5">
+                              Customizable
+                            </span>
                           )}
                         </p>
                       </div>
                     </div>
                     <div className="p-3 pt-0">
                       {totalQty > 0 && !isCustomizable && firstCartItem ? (
-                        <div className="flex items-center justify-between bg-ink-950 text-white rounded-2xl p-2">
+                        <div className="flex items-center justify-between bg-[#ECF9E6] border border-[#C6E8B8] text-[#1A3A2A] rounded-full p-1.5">
                           <button
                             onClick={() => updateCartItemQty(firstCartItem.id, -1)}
-                            className="p-1.5 rounded-xl bg-white/15"
+                            className="p-1.5 rounded-full bg-white text-[#1E873C] shadow-xs"
                           >
                             <Minus className="w-4 h-4" />
                           </button>
                           <span className="text-base font-extrabold">{totalQty}</span>
                           <button
                             onClick={() => updateCartItemQty(firstCartItem.id, 1)}
-                            className="p-1.5 rounded-xl bg-white/15"
+                            className="p-1.5 rounded-full bg-[#2E9240] text-white shadow-xs"
                           >
                             <Plus className="w-4 h-4" />
                           </button>
@@ -300,9 +350,13 @@ export default function SelfOrderKioskPage() {
                       ) : (
                         <button
                           onClick={() => openOrAddItem(item)}
-                          className="w-full py-2.5 rounded-2xl bg-brand-50 hover:bg-brand-600 text-brand-700 hover:text-white font-extrabold text-sm transition"
+                          className="w-full py-2.5 rounded-full bg-[#ECF9E6] hover:bg-[#2E9240] text-[#1E873C] hover:text-white font-extrabold text-sm transition"
                         >
-                          {totalQty > 0 ? `+ Add More (${totalQty})` : isCustomizable ? "+ Customize" : "+ Add"}
+                          {totalQty > 0
+                            ? `+ Add More (${totalQty})`
+                            : isCustomizable
+                              ? "+ Customize"
+                              : "+ Add"}
                         </button>
                       )}
                     </div>
@@ -313,21 +367,22 @@ export default function SelfOrderKioskPage() {
           </div>
 
           {/* Kiosk Sticky Checkout Footer */}
-          <div className="fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 p-4 shadow-elevated">
-            <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
+          <div className="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-[#E2F0D9] p-3.5 sm:p-4 shadow-elevated z-30">
+            <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-bold text-gray-500">
+                <p className="text-xs font-bold text-[#64786C]">
                   {cart.reduce((s, i) => s + i.quantity, 0)} Items in Tray
                   {packagingCharge > 0 ? " · Incl. ₹15 Packaging" : ""}
                 </p>
-                <p className="text-2xl font-extrabold text-ink-950">
-                  ₹{total} <span className="text-xs font-semibold text-gray-400">incl. 5% GST</span>
+                <p className="text-xl sm:text-2xl font-extrabold text-[#16212E]">
+                  ₹{total}{" "}
+                  <span className="text-xs font-semibold text-[#7A9183]">incl. 5% GST</span>
                 </p>
               </div>
               <button
                 disabled={cart.length === 0}
                 onClick={() => setStep("pay")}
-                className="px-8 py-4 rounded-2xl bg-brand-600 disabled:opacity-40 hover:bg-brand-700 text-white text-base font-extrabold shadow-brand"
+                className="px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-gradient-to-r from-[#38AA4C] to-[#268B3C] disabled:opacity-40 hover:brightness-105 text-white text-sm sm:text-base font-extrabold shadow-brand transition"
               >
                 Review &amp; Pay →
               </button>
@@ -338,24 +393,25 @@ export default function SelfOrderKioskPage() {
 
       {/* STEP 3: REVIEW & PAYMENT */}
       {step === "pay" && (
-        <main className="flex-1 flex items-center justify-center p-6">
-          <div className="bg-white text-ink-950 rounded-3xl max-w-lg w-full p-7 shadow-elevated space-y-5">
+        <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
+          <div className="bg-white text-[#16212E] rounded-3xl max-w-lg w-full p-6 sm:p-7 border border-[#E2F0D9] shadow-elevated space-y-5">
             <div className="text-center">
-              <p className="text-xs font-extrabold uppercase text-brand-600">Review Tray &amp; Pay</p>
+              <p className="text-xs font-extrabold uppercase text-[#1E873C]">Review Tray &amp; Pay</p>
               <h2 className="text-3xl font-extrabold mt-1">₹{total}</h2>
-              <p className="text-xs text-gray-500 mt-1">Scan UPI QR or tap card to receive your token</p>
+              <p className="text-xs text-[#64786C] mt-1">
+                Scan UPI QR or tap card to receive your token
+              </p>
             </div>
 
-            {/* Itemized Tray Breakdown */}
-            <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-2 text-xs max-h-48 overflow-y-auto">
+            <div className="p-4 rounded-2xl bg-[#F8FCF5] border border-[#E6F1DF] space-y-2 text-xs max-h-48 overflow-y-auto">
               {cart.map((c) => (
                 <div key={c.id} className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <span className="font-extrabold text-ink-950">
+                    <span className="font-extrabold text-[#16212E]">
                       {c.quantity}× {c.name}
                     </span>
                     {(c.variantName || c.addonNames?.length) && (
-                      <p className="text-[11px] text-gray-500">
+                      <p className="text-[11px] text-[#64786C]">
                         {[c.variantName, ...(c.addonNames || [])].filter(Boolean).join(" · ")}
                       </p>
                     )}
@@ -363,34 +419,45 @@ export default function SelfOrderKioskPage() {
                   <span className="font-extrabold shrink-0">₹{c.price * c.quantity}</span>
                 </div>
               ))}
-              <div className="pt-2 mt-2 border-t border-gray-200 space-y-1 text-gray-600">
-                <div className="flex justify-between"><span>Subtotal</span><span>₹{subtotal}</span></div>
-                <div className="flex justify-between"><span>GST (5%)</span><span>₹{(cgst + sgst).toFixed(2)}</span></div>
+              <div className="pt-2 mt-2 border-t border-[#E2F0D9] space-y-1 text-[#546B5D]">
+                <div className="flex justify-between">
+                  <span>Subtotal</span>
+                  <span>₹{subtotal}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>GST (5%)</span>
+                  <span>₹{(cgst + sgst).toFixed(2)}</span>
+                </div>
                 {packagingCharge > 0 && (
-                  <div className="flex justify-between"><span>Take Away Packaging</span><span>₹{packagingCharge}</span></div>
+                  <div className="flex justify-between">
+                    <span>Take Away Packaging</span>
+                    <span>₹{packagingCharge}</span>
+                  </div>
                 )}
-                <div className="flex justify-between text-sm font-extrabold text-ink-950 pt-1">
+                <div className="flex justify-between text-sm font-extrabold text-[#16212E] pt-1">
                   <span>Total Payable</span>
                   <span>₹{total}</span>
                 </div>
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-gray-50 border-2 border-dashed border-gray-300 flex flex-col items-center gap-2">
-              <QrCode className="w-28 h-28 text-ink-950" />
-              <span className="text-xs font-bold text-gray-500">GPay · PhonePe · Paytm · BHIM UPI</span>
+            <div className="p-5 rounded-2xl bg-[#F8FCF5] border-2 border-dashed border-[#C6E8B8] flex flex-col items-center gap-2">
+              <QrCode className="w-28 h-28 text-[#1A3A2A]" />
+              <span className="text-xs font-bold text-[#64786C]">
+                GPay · PhonePe · Paytm · BHIM UPI
+              </span>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={() => handleCompletePayment("UPI")}
-                className="py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm"
+                className="py-3.5 rounded-full bg-gradient-to-r from-[#38AA4C] to-[#268B3C] hover:brightness-105 text-white font-extrabold text-sm shadow-brand"
               >
                 Pay via UPI
               </button>
               <button
                 onClick={() => handleCompletePayment("Card")}
-                className="py-3.5 rounded-2xl bg-ink-950 hover:bg-ink-800 text-white font-extrabold text-sm inline-flex items-center justify-center gap-1.5"
+                className="py-3.5 rounded-full bg-[#F5B025] hover:bg-[#E09B14] text-white font-extrabold text-sm inline-flex items-center justify-center gap-1.5"
               >
                 <CreditCard className="w-4 h-4" /> Pay via Card
               </button>
@@ -398,7 +465,7 @@ export default function SelfOrderKioskPage() {
 
             <button
               onClick={() => setStep("menu")}
-              className="w-full text-center text-xs font-bold text-gray-500 hover:underline"
+              className="w-full text-center text-xs font-bold text-[#64786C] hover:underline"
             >
               ← Back to Menu
             </button>
@@ -408,25 +475,25 @@ export default function SelfOrderKioskPage() {
 
       {/* STEP 4: TOKEN CONFIRMATION WITH AUTO-RESET */}
       {step === "done" && issuedOrder && (
-        <main className="flex-1 flex items-center justify-center p-6 text-center">
-          <div className="bg-white text-ink-950 rounded-3xl max-w-md w-full p-8 shadow-elevated space-y-5">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+        <main className="flex-1 flex items-center justify-center p-4 sm:p-6 text-center">
+          <div className="bg-white text-[#16212E] rounded-3xl max-w-md w-full p-7 sm:p-8 border border-[#E2F0D9] shadow-elevated space-y-5">
+            <div className="w-16 h-16 rounded-full bg-[#E8F8EC] text-[#1E873C] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-9 h-9" />
             </div>
             <div>
-              <p className="text-xs font-extrabold uppercase text-emerald-600">Payment Successful!</p>
+              <p className="text-xs font-extrabold uppercase text-[#1E873C]">Payment Successful!</p>
               <h2 className="text-2xl font-extrabold mt-1">Your Token Number</h2>
             </div>
-            <div className="py-6 rounded-3xl bg-ink-950 text-white">
-              <p className="text-6xl font-extrabold tracking-tight text-emerald-400">
+            <div className="py-6 rounded-3xl bg-[#ECF9E6] border border-[#C6E8B8]">
+              <p className="text-6xl font-extrabold tracking-tight text-[#1E873C]">
                 #{issuedOrder.tokenNumber}
               </p>
-              <p className="text-xs text-gray-400 mt-2">
+              <p className="text-xs text-[#546B5D] font-semibold mt-2">
                 Paid ₹{issuedOrder.total} · Watch the Token TV Display for pickup
               </p>
             </div>
-            <p className="text-xs font-bold text-gray-500 inline-flex items-center gap-1.5 justify-center">
-              <Timer className="w-3.5 h-3.5 text-brand-600" />
+            <p className="text-xs font-bold text-[#64786C] inline-flex items-center gap-1.5 justify-center">
+              <Timer className="w-3.5 h-3.5 text-[#1E873C]" />
               Resetting for next guest in {resetSeconds}s
             </p>
             <button
@@ -434,7 +501,7 @@ export default function SelfOrderKioskPage() {
                 setIssuedOrder(null);
                 setStep("welcome");
               }}
-              className="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm inline-flex items-center justify-center gap-2 shadow-brand"
+              className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#38AA4C] to-[#268B3C] hover:brightness-105 text-white font-extrabold text-sm inline-flex items-center justify-center gap-2 shadow-brand"
             >
               <RotateCcw className="w-4 h-4" /> Start Next Customer Order
             </button>
@@ -449,24 +516,26 @@ export default function SelfOrderKioskPage() {
         title={customizingItem ? `Customize — ${customizingItem.name}` : "Customize"}
       >
         {customizingItem && (
-          <div className="space-y-4 text-ink-950">
+          <div className="space-y-4 text-[#16212E]">
             {customizingItem.variants.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-gray-500">Choose Size / Combo</p>
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#64786C]">
+                  Choose Size / Combo
+                </p>
                 <div className="grid grid-cols-2 gap-2">
                   {customizingItem.variants.map((v) => (
                     <button
                       type="button"
                       key={v.id}
                       onClick={() => setSelectedVariantId(v.id)}
-                      className={`p-3 rounded-xl border text-left text-xs font-bold transition ${
+                      className={`p-3 rounded-2xl border text-left text-xs font-bold transition ${
                         selectedVariantId === v.id
-                          ? "bg-brand-50 border-brand-500 text-brand-700"
-                          : "border-gray-200 text-ink-800"
+                          ? "bg-[#ECF9E6] border-[#38AA4C] text-[#1E873C]"
+                          : "border-[#E2F0D9] text-[#16212E]"
                       }`}
                     >
                       <p>{v.name}</p>
-                      <p className="text-[11px] text-gray-500 mt-0.5">
+                      <p className="text-[11px] text-[#64786C] mt-0.5">
                         {v.priceDelta > 0 ? `+₹${v.priceDelta}` : "Base price"}
                       </p>
                     </button>
@@ -477,14 +546,16 @@ export default function SelfOrderKioskPage() {
 
             {customizingItem.addons.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-gray-500">Add-Ons</p>
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#64786C]">
+                  Add-Ons
+                </p>
                 <div className="space-y-1.5">
                   {customizingItem.addons.map((a) => {
                     const checked = selectedAddonIds.includes(a.id);
                     return (
                       <label
                         key={a.id}
-                        className="flex items-center justify-between p-3 rounded-xl border border-gray-200 text-xs font-bold cursor-pointer"
+                        className="flex items-center justify-between p-3 rounded-2xl border border-[#E2F0D9] text-xs font-bold cursor-pointer"
                       >
                         <span className="flex items-center gap-2">
                           <input
@@ -495,11 +566,11 @@ export default function SelfOrderKioskPage() {
                                 checked ? prev.filter((id) => id !== a.id) : [...prev, a.id]
                               )
                             }
-                            className="rounded text-brand-600"
+                            className="rounded text-[#2E9240]"
                           />
                           {a.name}
                         </span>
-                        <span className="text-brand-600">+₹{a.price}</span>
+                        <span className="text-[#1E873C]">+₹{a.price}</span>
                       </label>
                     );
                   })}
@@ -509,7 +580,7 @@ export default function SelfOrderKioskPage() {
 
             <button
               onClick={handleConfirmCustomize}
-              className="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-extrabold shadow-brand"
+              className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#38AA4C] to-[#268B3C] hover:brightness-105 text-white text-sm font-extrabold shadow-brand"
             >
               Add to Tray
             </button>

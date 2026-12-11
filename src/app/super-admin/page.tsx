@@ -38,9 +38,9 @@ export default function SuperAdminOverviewPage() {
   const storefrontCount = brandOutlets.filter((b) => b.addons.includes("Online Storefront")).length;
 
   const planCounts = [
-    { label: "Enterprise", count: brandOutlets.filter((b) => b.plan === "Enterprise").length, color: "bg-brand-600" },
-    { label: "Growth Suite", count: brandOutlets.filter((b) => b.plan === "Growth Suite").length, color: "bg-ink-900" },
-    { label: "Core POS", count: brandOutlets.filter((b) => b.plan === "Core POS").length, color: "bg-gray-400" },
+    { label: "Enterprise", count: brandOutlets.filter((b) => b.plan === "Enterprise").length, color: "bg-[#2E9240]" },
+    { label: "Growth Suite", count: brandOutlets.filter((b) => b.plan === "Growth Suite").length, color: "bg-[#7C5CFA]" },
+    { label: "Core POS", count: brandOutlets.filter((b) => b.plan === "Core POS").length, color: "bg-[#E59D1C]" },
   ];
 
   return (
@@ -49,14 +49,14 @@ export default function SuperAdminOverviewPage() {
         title="Platform Command Center"
         description="Executive snapshot of SaaS revenue, active restaurant outlets, live storefronts, and platform SLA."
         action={
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#E7F9EC] border border-[#BFEAC9] text-[#1E873C] text-xs font-extrabold">
             <Activity className="w-3.5 h-3.5" />
             <span>All Systems Operational · 99.96% SLA</span>
           </div>
         }
       />
 
-      {/* Primary KPIs */}
+      {/* Primary KPIs — matching Admin Dashboard pastel icon & sparkline style */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           label="Annual Recurring Rev"
@@ -64,8 +64,9 @@ export default function SuperAdminOverviewPage() {
           subtext="+22.4% vs last quarter"
           subtextTone="positive"
           icon={TrendingUp}
-          iconBg="bg-emerald-50"
-          iconColor="text-emerald-600"
+          iconBg="bg-[#FFDF8E]"
+          iconColor="text-[#D97706]"
+          sparkColor="gold"
         />
         <StatCard
           label="Active Outlets"
@@ -73,6 +74,9 @@ export default function SuperAdminOverviewPage() {
           subtext={`${storefrontCount} live restaurant websites`}
           subtextTone="positive"
           icon={Building2}
+          iconBg="bg-[#D9F8E5]"
+          iconColor="text-[#1E873C]"
+          sparkColor="green"
         />
         <StatCard
           label="Sales Pipeline"
@@ -80,8 +84,9 @@ export default function SuperAdminOverviewPage() {
           subtext="Incoming website demo requests"
           subtextTone="positive"
           icon={Users}
-          iconBg="bg-indigo-50"
-          iconColor="text-indigo-600"
+          iconBg="bg-[#E5DCFF]"
+          iconColor="text-[#6D4AFF]"
+          sparkColor="lavender"
         />
         <StatCard
           label="Open Support Queue"
@@ -89,20 +94,21 @@ export default function SuperAdminOverviewPage() {
           subtext={`${tickets.length} total platform tickets`}
           subtextTone={openTickets > 0 ? "warning" : "neutral"}
           icon={LifeBuoy}
-          iconBg="bg-amber-50"
-          iconColor="text-amber-600"
+          iconBg="bg-[#D9F8E5]"
+          iconColor="text-[#1E873C]"
+          sparkColor="mint"
         />
       </div>
 
       {overdueCount > 0 && (
-        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-sm text-amber-900">
+        <div className="p-4 rounded-3xl bg-[#FFF6DE] border border-[#F6D57E] flex flex-wrap items-center justify-between gap-3 text-sm text-[#78350F]">
           <div className="flex items-center gap-2.5">
-            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
+            <AlertTriangle className="w-5 h-5 text-[#D97706] shrink-0" />
             <span>
               <strong>Billing Attention Required:</strong> {overdueCount} outlet(s) have due or overdue renewal invoices.
             </span>
           </div>
-          <Link href="/super-admin/invoices" className="text-xs font-extrabold text-amber-900 underline">
+          <Link href="/super-admin/invoices" className="text-xs font-extrabold text-[#92400E] underline">
             Open Invoices &amp; Billing →
           </Link>
         </div>
@@ -110,46 +116,46 @@ export default function SuperAdminOverviewPage() {
 
       {/* Revenue Chart + Plan Mix */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 bg-white rounded-2xl border border-gray-200/80 shadow-soft p-6 space-y-5">
+        <div className="lg:col-span-8 bg-white rounded-3xl border border-[#E6F1E0] shadow-soft p-6 space-y-5">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-extrabold text-ink-950">SaaS Revenue Trajectory</h2>
-              <p className="text-xs text-gray-500">Monthly license &amp; add-on collections (index)</p>
+              <h2 className="text-base font-extrabold text-[#16212E]">SaaS Revenue Trajectory</h2>
+              <p className="text-xs text-[#64748B]">Monthly license &amp; add-on collections (index)</p>
             </div>
-            <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-extrabold">
+            <span className="px-3 py-1 rounded-full bg-[#E7F9EC] text-[#1E873C] text-xs font-extrabold">
               +22.4% QoQ
             </span>
           </div>
           <div className="grid grid-cols-6 gap-3 items-end h-44 pt-4">
             {REVENUE_SERIES.map((bar) => (
               <div key={bar.month} className="flex flex-col items-center gap-2 h-full justify-end">
-                <div className="w-full max-w-[44px] bg-gray-100 rounded-xl h-full flex items-end overflow-hidden">
+                <div className="w-full max-w-[44px] bg-[#F2F8EE] rounded-2xl h-full flex items-end overflow-hidden">
                   <div
                     style={{ height: `${bar.amount}%` }}
-                    className="w-full rounded-xl bg-gradient-to-t from-brand-600 to-rose-500 transition-all duration-500"
+                    className="w-full rounded-2xl bg-gradient-to-t from-[#268B3C] to-[#7CD85E] transition-all duration-500"
                   />
                 </div>
-                <span className="text-xs font-bold text-gray-500">{bar.month}</span>
+                <span className="text-xs font-bold text-[#64748B]">{bar.month}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="lg:col-span-4 bg-white rounded-2xl border border-gray-200/80 shadow-soft p-6 flex flex-col justify-between space-y-5">
+        <div className="lg:col-span-4 bg-white rounded-3xl border border-[#E6F1E0] shadow-soft p-6 flex flex-col justify-between space-y-5">
           <div className="space-y-4">
-            <h2 className="text-base font-extrabold text-ink-950">Plan Distribution</h2>
+            <h2 className="text-base font-extrabold text-[#16212E]">Plan Distribution</h2>
             <div className="space-y-3">
               {planCounts.map((p) => {
                 const pct = Math.round((p.count / Math.max(1, brandOutlets.length)) * 100);
                 return (
                   <div key={p.label} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-bold">
-                      <span className="text-ink-900">{p.label}</span>
-                      <span className="text-gray-500">
+                      <span className="text-[#16212E]">{p.label}</span>
+                      <span className="text-[#64748B]">
                         {p.count} outlet(s) · {pct}%
                       </span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-gray-100 overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-[#F2F8EE] overflow-hidden">
                       <div className={`h-full rounded-full ${p.color}`} style={{ width: `${pct}%` }} />
                     </div>
                   </div>
@@ -158,18 +164,18 @@ export default function SuperAdminOverviewPage() {
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-gray-50 border border-gray-100 space-y-2 text-xs">
+          <div className="p-4 rounded-2xl bg-[#F7FCF4] border border-[#E4F0DF] space-y-2 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-gray-500 flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-brand-600" /> Active Storefronts
+              <span className="text-[#5A6B62] flex items-center gap-1.5">
+                <Globe className="w-3.5 h-3.5 text-[#2E9240]" /> Active Storefronts
               </span>
-              <strong className="text-ink-950">{storefrontCount} Live</strong>
+              <strong className="text-[#16212E]">{storefrontCount} Live</strong>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-gray-500 flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Swiggy/Zomato API
+              <span className="text-[#5A6B62] flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#1EA84B]" /> Swiggy/Zomato API
               </span>
-              <strong className="text-emerald-600">Healthy</strong>
+              <strong className="text-[#1E873C]">Healthy</strong>
             </div>
           </div>
         </div>
@@ -177,50 +183,56 @@ export default function SuperAdminOverviewPage() {
 
       {/* Outlets + Leads */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-gray-200/80 shadow-soft p-5 space-y-4">
+        <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E6F1E0] shadow-soft p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-ink-950">Recent Provisioned Outlets</h2>
-            <Link href="/super-admin/outlets" className="text-xs font-bold text-brand-600 inline-flex items-center gap-1">
+            <h2 className="text-base font-extrabold text-[#16212E]">Recent Provisioned Outlets</h2>
+            <Link
+              href="/super-admin/outlets"
+              className="text-xs font-extrabold text-[#1E873C] inline-flex items-center gap-1"
+            >
               Manage All <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-[#F0F6ED]">
             {brandOutlets.slice(0, 4).map((o) => (
               <div key={o.id} className="py-3 flex items-center justify-between gap-3 text-sm">
                 <div>
-                  <p className="font-extrabold text-ink-950">{o.brandName}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="font-extrabold text-[#16212E]">{o.brandName}</p>
+                  <p className="text-xs text-[#64748B]">
                     {o.outletName} · {o.city} · <span className="font-mono">/r/{o.slug}</span>
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="px-2.5 py-1 rounded-lg bg-gray-100 text-xs font-bold text-ink-900">
+                  <span className="px-2.5 py-1 rounded-full bg-[#ECF9E6] text-xs font-extrabold text-[#1E873C]">
                     {o.plan}
                   </span>
-                  <p className="text-[11px] text-gray-400 mt-0.5 uppercase">{o.status}</p>
+                  <p className="text-[11px] text-[#7C8E84] mt-0.5 uppercase">{o.status}</p>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-gray-200/80 shadow-soft p-5 space-y-4">
+        <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E6F1E0] shadow-soft p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-ink-950">Latest Demo Leads</h2>
-            <Link href="/super-admin/sales" className="text-xs font-bold text-brand-600 inline-flex items-center gap-1">
+            <h2 className="text-base font-extrabold text-[#16212E]">Latest Demo Leads</h2>
+            <Link
+              href="/super-admin/sales"
+              className="text-xs font-extrabold text-[#1E873C] inline-flex items-center gap-1"
+            >
               Open Pipeline <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
           <div className="space-y-3">
             {demoLeads.slice(0, 4).map((lead) => (
-              <div key={lead.id} className="p-3.5 rounded-xl bg-gray-50 border border-gray-100">
+              <div key={lead.id} className="p-3.5 rounded-2xl bg-[#F7FCF4] border border-[#E4F0DF]">
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-extrabold text-ink-950">{lead.restaurantName}</p>
-                  <span className="px-2 py-0.5 rounded-full bg-white border border-gray-200 text-[10px] font-bold">
+                  <p className="text-sm font-extrabold text-[#16212E]">{lead.restaurantName}</p>
+                  <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#DCEAD5] text-[10px] font-extrabold text-[#1E873C]">
                     {lead.status}
                   </span>
                 </div>
-                <p className="text-xs text-gray-500 mt-0.5">
+                <p className="text-xs text-[#64748B] mt-0.5">
                   {lead.name} · {lead.city || "India"} · {lead.outletCount}
                 </p>
               </div>

@@ -133,7 +133,7 @@ export default function SuperAdminAnnouncementsPage() {
               </div>
               <button
                 onClick={() => setItems((prev) => prev.filter((x) => x.id !== a.id))}
-                className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition shrink-0"
+                className="p-2 rounded-lg text-gray-400 hover:text-amber-700 hover:bg-amber-50 transition shrink-0"
                 aria-label="Delete announcement"
               >
                 <Trash2 className="w-4 h-4" />
